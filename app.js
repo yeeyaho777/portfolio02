@@ -1,5 +1,6 @@
 /* ==========================================================================
-   CHO EUNJEONG // ROOT&BRANCH STUDIO — INTERACTIVE ENGINE
+   CHO EUNJEONG // ROOT & BRANCH STUDIO — v2 INTERACTIVE ENGINE
+   Liquid-Pearl Hologram Canvas · Panel Selector · Contact Sheets · Story Details
    ========================================================================== */
 (function () {
   'use strict';
@@ -18,20 +19,48 @@
   };
 
   /* ========================================================================
-     1. INTERACTIVE HOLOGRAPHIC GEOMETRIC SILHOUETTE CANVAS (HERO)
+     1. TOAST NOTIFICATION & EMAIL COPY
      ======================================================================== */
-  function initHoloCanvas() {
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function initSocialCopy() {
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('[data-copy-email]');
+      if (!btn) return;
+      const email = btn.dataset.copyEmail;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(() => {
+          showToast('이메일 주소가 복사되었습니다 · ' + email);
+        }).catch(() => {});
+      } else {
+        showToast(email);
+      }
+    });
+  }
+
+  /* ========================================================================
+     2. LIQUID-PEARL & DICHROIC GLASS HOLOGRAPHIC HERO CANVAS (NO HARSH RGB)
+     ======================================================================== */
+  function initPearlHoloCanvas() {
     const canvas = document.getElementById('holoCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    const coordEl = document.getElementById('heroCoords');
     let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
     let mx = 0.5, my = 0.48, tx = 0.5, ty = 0.48;
     let scrollFactor = 0;
 
     function resize() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      W = rect.width;
-      H = rect.height;
+      const r = canvas.parentElement.getBoundingClientRect();
+      W = r.width; H = r.height;
       canvas.width = Math.floor(W * dpr);
       canvas.height = Math.floor(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -42,330 +71,178 @@
     window.addEventListener('mousemove', e => {
       tx = e.clientX / Math.max(1, window.innerWidth);
       ty = e.clientY / Math.max(1, window.innerHeight);
+      if (coordEl) {
+        coordEl.textContent = `LIGHT ANGLE · ${String(Math.round(tx * 180)).padStart(3, '0')}° / ${String(Math.round(ty * 90)).padStart(2, '0')}°`;
+      }
     }, { passive: true });
 
     window.addEventListener('scroll', () => {
       scrollFactor = Math.min(1.5, window.scrollY / Math.max(1, window.innerHeight));
     }, { passive: true });
 
-    // Golden ratio icosahedron vertices & edges
-    const phi = (1 + Math.sqrt(5)) / 2;
-    const rawVerts = [
-      [-1,  phi, 0], [ 1,  phi, 0], [-1, -phi, 0], [ 1, -phi, 0],
-      [0, -1,  phi], [0,  1,  phi], [0, -1, -phi], [0,  1, -phi],
-      [ phi, 0, -1], [ phi, 0,  1], [-phi, 0, -1], [-phi, 0,  1]
-    ].map(([x, y, z]) => {
-      const l = Math.hypot(x, y, z);
-      return [x / l, y / l, z / l];
-    });
-
-    const edges = [];
-    for (let i = 0; i < rawVerts.length; i++) {
-      for (let j = i + 1; j < rawVerts.length; j++) {
-        const d = Math.hypot(
-          rawVerts[i][0] - rawVerts[j][0],
-          rawVerts[i][1] - rawVerts[j][1],
-          rawVerts[i][2] - rawVerts[j][2]
-        );
-        if (d < 1.12) edges.push([i, j]);
-      }
-    }
-
-    // Inner octahedron core
-    const octVerts = [
-      [0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]
-    ];
-    const octEdges = [
-      [0, 2], [0, 3], [0, 4], [0, 5],
-      [1, 2], [1, 3], [1, 4], [1, 5],
-      [2, 4], [4, 3], [3, 5], [5, 2]
-    ];
-
-    function rot3D([x, y, z], ax, ay, az) {
-      // Rotate Y
-      let x1 = x * Math.cos(ay) + z * Math.sin(ay);
-      let z1 = -x * Math.sin(ay) + z * Math.cos(ay);
-      // Rotate X
-      let y2 = y * Math.cos(ax) - z1 * Math.sin(ax);
-      let z2 = y * Math.sin(ax) + z1 * Math.cos(ax);
-      // Rotate Z
-      let x3 = x1 * Math.cos(az) - y2 * Math.sin(az);
-      let y3 = x1 * Math.sin(az) + y2 * Math.cos(az);
-      return [x3, y3, z2];
-    }
-
-    function proj([x, y, z], cx, cy, scale) {
-      const fov = 3.2;
-      const p = fov / (fov + z);
-      return [cx + x * scale * p, cy + y * scale * p, z, p];
-    }
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let t = 0;
 
-    function draw() {
-      t += reducedMotion ? 0.001 : 0.008;
-      mx += (tx - mx) * 0.07;
-      my += (ty - my) * 0.07;
+    // Soft silver micro-particle field
+    const stars = Array.from({ length: 64 }, (_, i) => ({
+      x: ((i * 73) % 100) / 100,
+      y: ((i * 41) % 100) / 100,
+      r: 0.7 + (i % 3) * 0.45,
+      p: i * 0.6
+    }));
+
+    function drawOrganicRibbon(cx, cy, rx, ry, rot, phase, strokeStyle, lineWidth) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      const steps = 120;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const wobble = 1 + Math.sin(a * 3 + phase) * 0.065 + Math.cos(a * 2 - phase * 0.7) * 0.045;
+        const x = Math.cos(a) * rx * wobble;
+        const y = Math.sin(a) * ry * wobble;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function frame() {
+      t += reduced ? 0.001 : 0.0055;
+      mx += (tx - mx) * 0.045;
+      my += (ty - my) * 0.045;
 
       ctx.clearRect(0, 0, W, H);
 
-      const cx = W * 0.5 + (mx - 0.5) * 48;
-      const cy = H * 0.48 + (my - 0.5) * 34;
-      const baseR = Math.min(W, H) * 0.27;
+      const cx = W * 0.5 + (mx - 0.5) * 56;
+      const cy = H * 0.48 + (my - 0.5) * 38;
+      const R = Math.min(W, H) * 0.34;
 
-      // 1) DeepBook-inspired concentric radial tick arcs
+      // 1) Whisper-quiet pearlescent ambient aura (liquid silver + ice + opal, low saturation)
+      const g1 = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.2, R * 0.05, cx, cy, R * 1.65);
+      g1.addColorStop(0, 'rgba(218, 232, 246, 0.13)');
+      g1.addColorStop(0.32, 'rgba(213, 206, 236, 0.08)');
+      g1.addColorStop(0.62, 'rgba(198, 227, 215, 0.045)');
+      g1.addColorStop(1, 'rgba(5, 5, 7, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2) Subtle cursor specular light reflection
+      const lx = mx * W, ly = my * H;
+      const gCursor = ctx.createRadialGradient(lx, ly, 0, lx, ly, Math.min(W, H) * 0.36);
+      gCursor.addColorStop(0, 'rgba(236, 242, 250, 0.065)');
+      gCursor.addColorStop(0.5, 'rgba(215, 208, 236, 0.025)');
+      gCursor.addColorStop(1, 'rgba(5, 5, 7, 0)');
+      ctx.fillStyle = gCursor;
+      ctx.fillRect(0, 0, W, H);
+
+      // 3) Subtle silver floating dust
+      stars.forEach(s => {
+        const sx = s.x * W + (mx - 0.5) * 18;
+        const sy = s.y * H + (my - 0.5) * 14;
+        const a = 0.12 + Math.sin(t * 2 + s.p) * 0.08;
+        ctx.fillStyle = `rgba(224, 232, 244, ${a})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 4) Central organic translucent holographic silhouette sphere (smooth frosted glass + fine silk lines)
+      const silR = R * 0.72;
       ctx.save();
-      ctx.translate(W * 0.5, H * 0.5);
-      for (let ring = 1; ring <= 4; ring++) {
-        const rad = baseR * (0.85 + ring * 0.42);
-        const ticks = 48 + ring * 18;
-        for (let i = 0; i < ticks; i++) {
-          const ang = (i / ticks) * Math.PI * 2 + t * (ring % 2 === 0 ? 0.06 : -0.04);
-          const x1 = Math.cos(ang) * rad;
-          const y1 = Math.sin(ang) * rad;
-          const len = i % 6 === 0 ? 9 : 4;
-          const x2 = Math.cos(ang) * (rad + len);
-          const y2 = Math.sin(ang) * (rad + len);
-          const pulse = Math.sin(ang * 3 - t * 2.2 + ring);
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          if (pulse > 0.88) {
-            ctx.strokeStyle = ring % 2 === 0 ? 'rgba(56, 242, 255, 0.72)' : 'rgba(168, 85, 247, 0.65)';
-            ctx.lineWidth = 1.4;
-          } else {
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
-            ctx.lineWidth = 1;
-          }
-          ctx.stroke();
-        }
-      }
-      ctx.restore();
-
-      // 2) Unbelievablycrap-inspired RGB-speckled dotted topographic wave floor
-      const cols = Math.max(22, Math.floor(W / 38));
-      const rows = 14;
-      for (let r = 0; r < rows; r++) {
-        const v = r / (rows - 1);
-        const pyBase = H * (0.58 + v * 0.44);
-        const spread = 0.55 + v * 0.95;
-        for (let c = 0; c < cols; c++) {
-          const u = (c / (cols - 1)) - 0.5;
-          const px = W * 0.5 + u * W * spread + (mx - 0.5) * 30 * v;
-          const wave = Math.sin(u * 9 + t * 1.4) * Math.cos(v * 6 - t * 0.9) * 16 * v;
-          const py = pyBase + wave;
-          const dist = Math.hypot(px - mx * W, py - my * H);
-          const glow = Math.max(0, 1 - dist / 220);
-          const alpha = 0.14 + v * 0.22 + glow * 0.55;
-          const huePick = (c + r) % 7;
-          if (glow > 0.25) {
-            ctx.fillStyle = `rgba(56, 242, 255, ${alpha})`;
-          } else if (huePick === 0) {
-            ctx.fillStyle = `rgba(168, 85, 247, ${alpha * 0.9})`;
-          } else if (huePick === 3) {
-            ctx.fillStyle = `rgba(200, 245, 96, ${alpha * 0.65})`;
-          } else {
-            ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.55})`;
-          }
-          ctx.fillRect(px, py, 1.8 + glow * 1.5, 1.8 + glow * 1.5);
-        }
-      }
-
-      // 3) Holographic Silhouette Halo + Horizontal Scanline Core
-      const halo = ctx.createRadialGradient(cx, cy, baseR * 0.08, cx, cy, baseR * 1.35);
-      halo.addColorStop(0, 'rgba(56, 242, 255, 0.22)');
-      halo.addColorStop(0.38, 'rgba(168, 85, 247, 0.12)');
-      halo.addColorStop(0.68, 'rgba(37, 99, 235, 0.06)');
-      halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(cx, cy, baseR * 1.35, 0, Math.PI * 2);
+      ctx.arc(cx, cy, silR, 0, Math.PI * 2);
+      const silGrad = ctx.createLinearGradient(cx - silR, cy - silR, cx + silR, cy + silR);
+      silGrad.addColorStop(0, 'rgba(232, 240, 249, 0.075)');
+      silGrad.addColorStop(0.45, 'rgba(213, 206, 236, 0.045)');
+      silGrad.addColorStop(0.8, 'rgba(198, 227, 215, 0.055)');
+      silGrad.addColorStop(1, 'rgba(5, 5, 7, 0.01)');
+      ctx.fillStyle = silGrad;
       ctx.fill();
 
-      // Horizontal halftone scanline silhouette disk
-      ctx.save();
-      const silR = baseR * 0.62;
-      for (let sy = -silR; sy <= silR; sy += 5) {
-        const halfW = Math.sqrt(Math.max(0, silR * silR - sy * sy));
-        const shift = Math.sin(sy * 0.06 + t * 2.4) * 5;
-        const norm = (sy + silR) / (silR * 2);
-        ctx.strokeStyle = `rgba(56, 242, 255, ${0.06 + Math.sin(norm * Math.PI) * 0.12})`;
-        ctx.lineWidth = 1.1;
+      // Delicate pearl-silver horizontal silk silhouette lines inside orb
+      ctx.clip();
+      for (let sy = -silR; sy <= silR; sy += 7) {
+        const wave = Math.sin(sy * 0.035 + t * 1.6 + mx * 2) * 10;
+        const fade = Math.sin(((sy + silR) / (silR * 2)) * Math.PI);
+        ctx.strokeStyle = `rgba(226, 234, 246, ${fade * 0.08})`;
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(cx - halfW + shift - 3, cy + sy);
-        ctx.lineTo(cx + halfW + shift - 3, cy + sy);
-        ctx.stroke();
-
-        ctx.strokeStyle = `rgba(244, 114, 182, ${0.04 + Math.sin(norm * Math.PI) * 0.09})`;
-        ctx.beginPath();
-        ctx.moveTo(cx - halfW - shift + 3, cy + sy);
-        ctx.lineTo(cx + halfW - shift + 3, cy + sy);
+        ctx.moveTo(cx - silR, cy + sy + wave * 0.25);
+        ctx.quadraticCurveTo(cx + wave, cy + sy - wave * 0.25, cx + silR, cy + sy + wave * 0.25);
         ctx.stroke();
       }
       ctx.restore();
 
-      // 4) Interactive 3D Chromatic-Aberrated Holographic Icosahedron
-      const ax = (my - 0.5) * 1.3 + t * 0.38 + scrollFactor * 0.9;
-      const ay = (mx - 0.5) * 1.8 + t * 0.55 + scrollFactor * 1.4;
-      const az = t * 0.18;
+      // 5) Nested Dichroic Liquid-Chrome Contour Ribbons (smooth, modern, interactive)
+      const ribbonCount = 5;
+      for (let i = 0; i < ribbonCount; i++) {
+        const frac = i / (ribbonCount - 1);
+        const rx = R * (0.72 + frac * 0.56);
+        const ry = R * (0.36 + (1 - frac) * 0.34);
+        const rot = t * (i % 2 === 0 ? 0.24 : -0.18) + (mx - 0.5) * (0.45 + frac * 0.4) + scrollFactor * 0.5 + i * 0.52;
+        const grad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+        grad.addColorStop(0, `rgba(238, 243, 250, ${0.32 - frac * 0.14})`);
+        grad.addColorStop(0.32, `rgba(199, 221, 240, ${0.26 - frac * 0.1})`);
+        grad.addColorStop(0.62, `rgba(216, 208, 238, ${0.28 - frac * 0.12})`);
+        grad.addColorStop(0.85, `rgba(197, 226, 215, ${0.24 - frac * 0.1})`);
+        grad.addColorStop(1, `rgba(234, 224, 232, ${0.14})`);
+        drawOrganicRibbon(cx, cy, rx, ry, rot, t * 1.4 + i * 1.2, grad, 1.35 - frac * 0.12);
+      }
 
-      const channels = [
-        { ox: -3.5, oy: 0, color: 'rgba(244, 114, 182, 0.42)', w: 1.1 },
-        { ox: 3.5, oy: 0, color: 'rgba(56, 242, 255, 0.56)', w: 1.15 },
-        { ox: 0, oy: 0, color: 'rgba(244, 246, 250, 0.72)', w: 1.2 }
-      ];
-
-      const projected = rawVerts.map(v => proj(rot3D(v, ax, ay, az), cx, cy, baseR));
-      channels.forEach(ch => {
-        ctx.strokeStyle = ch.color;
-        ctx.lineWidth = ch.w;
-        ctx.beginPath();
-        for (let i = 0; i < edges.length; i++) {
-          const [a, b] = edges[i];
-          const pa = projected[a], pb = projected[b];
-          ctx.moveTo(pa[0] + ch.ox, pa[1] + ch.oy);
-          ctx.lineTo(pb[0] + ch.ox, pb[1] + ch.oy);
-        }
-        ctx.stroke();
-      });
-
-      // Vertex registration pips
-      projected.forEach(([px, py, pz]) => {
-        const s = pz < 0 ? 3.5 : 2;
-        ctx.fillStyle = pz < 0 ? '#38F2FF' : 'rgba(255,255,255,0.45)';
-        ctx.fillRect(px - s / 2, py - s / 2, s, s);
-      });
-
-      // Inner counter-rotating prism core
-      const innerProj = octVerts.map(v => proj(rot3D(v, -ax * 1.3, -ay * 1.1, az * 2), cx, cy, baseR * 0.48));
-      ctx.strokeStyle = 'rgba(200, 245, 96, 0.55)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      octEdges.forEach(([a, b]) => {
-        ctx.moveTo(innerProj[a][0], innerProj[a][1]);
-        ctx.lineTo(innerProj[b][0], innerProj[b][1]);
-      });
-      ctx.stroke();
-
-      // Tilted holographic orbital frame ring
+      // 6) Precision silver hairline calibration arc around the sculpture
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(t * 0.2 + (mx - 0.5) * 0.5);
-      ctx.scale(1, 0.34 + (my - 0.5) * 0.2);
-      const ringGrad = ctx.createLinearGradient(-baseR * 1.25, 0, baseR * 1.25, 0);
-      ringGrad.addColorStop(0, 'rgba(56, 242, 255, 0.08)');
-      ringGrad.addColorStop(0.5, 'rgba(56, 242, 255, 0.72)');
-      ringGrad.addColorStop(0.75, 'rgba(168, 85, 247, 0.65)');
-      ringGrad.addColorStop(1, 'rgba(200, 245, 96, 0.12)');
-      ctx.strokeStyle = ringGrad;
-      ctx.lineWidth = 1.6;
+      ctx.rotate(-t * 0.1 + (my - 0.5) * 0.25);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.setLineDash([2, 10]);
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(0, 0, baseR * 1.25, 0, Math.PI * 2);
+      ctx.arc(0, 0, R * 1.18, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.setLineDash([]);
       ctx.restore();
 
-      requestAnimationFrame(draw);
+      requestAnimationFrame(frame);
     }
-    requestAnimationFrame(draw);
+    requestAnimationFrame(frame);
   }
 
   /* ========================================================================
-     2. HUD TELEMETRY (CURSOR RADAR, SCROLL PROGRESS, KST CLOCK, SCRAMBLE)
+     3. CONTACT SHEET FRAME BUILDER (TRIMMED OUTRO + ZERO STRETCH)
      ======================================================================== */
-  function initHUD() {
-    const xEl = document.getElementById('hudX');
-    const yEl = document.getElementById('hudY');
-    const blip = document.getElementById('radarBlip');
-    const scrollPct = document.getElementById('scrollPct');
-    const scrollBar = document.getElementById('scrollBar');
-    const clockEl = document.getElementById('kstClock');
-
-    window.addEventListener('mousemove', e => {
-      if (xEl) xEl.textContent = String(Math.round(e.clientX)).padStart(4, '0');
-      if (yEl) yEl.textContent = String(Math.round(e.clientY)).padStart(4, '0');
-      if (blip) {
-        const px = Math.min(92, Math.max(8, (e.clientX / Math.max(1, window.innerWidth)) * 100));
-        const py = Math.min(92, Math.max(8, (e.clientY / Math.max(1, window.innerHeight)) * 100));
-        blip.style.left = px + '%';
-        blip.style.top = py + '%';
-      }
-    }, { passive: true });
-
-    const sectionIds = ['hero', 'featured', 'archive', 'contact'];
-    const dockLinks = [...document.querySelectorAll('.dock-item[data-sec]')];
-    const topLinks = [...document.querySelectorAll('.pill-link[data-sec]')];
-
-    function updateScroll() {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = max > 0 ? Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100))) : 0;
-      if (scrollPct) scrollPct.textContent = String(pct).padStart(3, '0') + '%';
-      if (scrollBar) scrollBar.style.width = pct + '%';
-
-      let cur = 'hero';
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.35) cur = id;
-      }
-      dockLinks.forEach(a => a.classList.toggle('active', a.dataset.sec === cur));
-      topLinks.forEach(a => a.classList.toggle('active', a.dataset.sec === cur));
+  function buildWorkFrames(work, targetCount) {
+    if (work.hdSheet) {
+      const hs = work.hdSheet;
+      return hs.frames.map((f, i) => {
+        const col = i % hs.cols;
+        const row = Math.floor(i / hs.cols);
+        const bx = (col / (hs.cols - 1)) * 100;
+        const by = (row / (hs.rows - 1)) * 100;
+        return {
+          type: 'sprite',
+          file: hs.file,
+          bgSize: `${hs.cols * 100}% ${hs.rows * 100}%`,
+          bgPos: `${bx.toFixed(4)}% ${by.toFixed(4)}%`,
+          isShorts: false,
+          sec: f.sec,
+          tc: f.tc,
+          cap: `${String(i + 1).padStart(2, '0')} · ${f.cap}`
+        };
+      });
     }
-    window.addEventListener('scroll', updateScroll, { passive: true });
-    window.addEventListener('resize', updateScroll);
-    updateScroll();
 
-    function tickClock() {
-      if (!clockEl) return;
-      const now = new Date();
-      const fmt = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Seoul',
-        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-      }).format(now);
-      clockEl.textContent = 'KST ' + fmt;
-    }
-    tickClock();
-    setInterval(tickClock, 1000);
-
-    // DeepBook-style scramble + numeric counter reveal on KPI tiles
-    const chars = '+-><%=/[]^#0123456789';
-    const kpiSection = document.getElementById('kpiMatrix');
-    if (kpiSection && 'IntersectionObserver' in window) {
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-          kpiSection.querySelectorAll('[data-scramble]').forEach(el => {
-            const finalTxt = el.dataset.scramble;
-            let iter = 0;
-            const timer = setInterval(() => {
-              el.textContent = finalTxt.split('').map((ch, idx) => {
-                if (ch === ' ' || idx < iter) return ch;
-                return chars[Math.floor(Math.random() * chars.length)];
-              }).join('');
-              iter += 0.65;
-              if (iter >= finalTxt.length) {
-                el.textContent = finalTxt;
-                clearInterval(timer);
-              }
-            }, 26);
-          });
-          io.disconnect();
-        });
-      }, { threshold: 0.25 });
-      io.observe(kpiSection);
-    }
-  }
-
-  /* ========================================================================
-     3. SPRITE CONTACT SHEET HELPER (ZERO-STRETCH PIXEL-EXACT POSITIONING)
-     ======================================================================== */
-  function buildVideoFrames(videoId, targetCount) {
-    const m = SB_MANIFEST[videoId];
+    const m = SB_MANIFEST[work.id];
     if (!m) return [];
-    const total = m.totalFrames;
-    const count = Math.min(targetCount, total);
-    const startF = total > count + 4 ? 1 : 0;
-    const endF = total > count + 4 ? total - 2 : total - 1;
-    const perSheet = 9; // YouTube L3 sheets are 3x3 (except last sheet rows may be < 3)
+    const startF = m.startFrame != null ? m.startFrame : 1;
+    const endF = m.maxFrame != null ? m.maxFrame : (m.totalFrames - 2);
+    const span = Math.max(1, endF - startF + 1);
+    const count = Math.min(targetCount, span);
+    const perSheet = 9;
     const frames = [];
 
     for (let i = 0; i < count; i++) {
@@ -392,398 +269,470 @@
         isShorts: m.isShorts,
         sec,
         tc: fmtTime(sec),
-        cap: `FRAME ${String(i + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')} · ${fmtTime(sec)}`
+        cap: `${work.titleKo} · ${fmtTime(sec)} (${i + 1}/${count})`
       });
     }
     return frames;
   }
 
-  function buildLamboHDFrames() {
-    const hs = FEATURED_FILM.hdSheet;
-    return hs.frames.map((f, i) => {
-      const col = i % hs.cols;
-      const row = Math.floor(i / hs.cols);
-      const bx = (col / (hs.cols - 1)) * 100;
-      const by = (row / (hs.rows - 1)) * 100;
-      return {
-        type: 'sprite',
-        file: hs.file,
-        bgSize: `${hs.cols * 100}% ${hs.rows * 100}%`,
-        bgPos: `${bx.toFixed(4)}% ${by.toFixed(4)}%`,
-        isShorts: false,
-        sec: f.sec,
-        tc: f.tc,
-        cap: `${String(i + 1).padStart(2, '0')} // ${f.cap}`
-      };
-    });
-  }
-
   /* ========================================================================
-     4. RENDER FEATURED CASE STUDY (LAMBORGHINI REVUELTO x RICHARD MILLE)
+     4. PANEL SELECTOR & ACTIVE WORK STAGE STATE
      ======================================================================== */
+  let selectedWorkId = ALL_WORKS[0].id;
+  let currentFilter = 'all';
+  let detailsOpen = false;
+  let densityDeep = false;
   const LIGHTBOX_DECKS = {};
 
-  function renderFeatured() {
-    const root = document.getElementById('featuredMount');
-    if (!root) return;
-    const f = FEATURED_FILM;
-    const hdFrames = buildLamboHDFrames();
-    LIGHTBOX_DECKS['lambo_sheet'] = {
-      title: `${f.titleKo} — ${f.titleEn}`,
-      videoId: f.id,
-      url: f.url,
-      items: hdFrames
-    };
-    LIGHTBOX_DECKS['lambo_hero'] = {
-      title: `${f.titleKo} — HERO & PROCESS STILLS`,
-      videoId: f.id,
-      url: f.url,
-      items: [
-        ...f.heroStills.map(s => ({ type: 'img', src: s.src, tc: s.tc, sec: 0, cap: s.label })),
-        ...f.process.concepts.map(c => ({ type: 'img', src: c.src, tc: c.tag, sec: 0, cap: `${c.title} — ${c.desc}` })),
-        ...f.process.ideas.map(c => ({ type: 'img', src: c.src, tc: c.tag, sec: 0, cap: `${c.title} — ${c.desc}` })),
-        ...f.process.transitions.map(t => ({ type: 'img', src: t.src, tc: t.tc, sec: 29, cap: `${t.title} — ${t.desc}` }))
-      ]
-    };
+  function renderPanelGrid() {
+    const grid = document.getElementById('panelGrid');
+    if (!grid) return;
 
-    const sheetHTML = hdFrames.map((fr, idx) => `
-      <div class="sheet-cell"
-           role="button" tabindex="0"
-           style="background-image:url('${fr.file}');background-size:${fr.bgSize};background-position:${fr.bgPos};"
-           data-deck="lambo_sheet" data-idx="${idx}"
-           data-hover-target="lamboLiveTc"
-           data-hover-text="TC ${esc(fr.tc)} // ${esc(fr.cap)}">
-        <span class="sheet-cell__tc">${esc(fr.tc)}</span>
-        <span class="sheet-cell__cap">${esc(fr.cap)}</span>
-      </div>
-    `).join('');
+    grid.innerHTML = ALL_WORKS.map(w => {
+      const isSelected = w.id === selectedWorkId;
+      const isHidden = currentFilter !== 'all' && w.category !== currentFilter;
+      return `
+        <button class="work-panel${isSelected ? ' selected' : ''}${isHidden ? ' hidden' : ''}"
+                data-select-work="${w.id}"
+                aria-pressed="${isSelected}">
+          <div class="work-panel__thumb">
+            <img src="${w.thumb}" alt="${esc(w.titleKo)}" loading="lazy">
+            <div class="work-panel__badges">
+              <span class="mini-pill mini-pill--idx">${w.index}</span>
+              <span class="mini-pill">${esc(w.duration)}</span>
+            </div>
+          </div>
+          <div class="work-panel__body">
+            <span class="work-panel__cat">${esc(w.catLabel)}</span>
+            <h3 class="work-panel__title">${esc(w.titleKo)}</h3>
+            <p class="work-panel__en">${esc(w.titleEn)}</p>
+            <div class="work-panel__foot">
+              <span>${w.ratio} · CONTACT SHEET</span>
+              <span>${isSelected ? '열람 중 ●' : '선택 보기 →'}</span>
+            </div>
+          </div>
+        </button>
+      `;
+    }).join('');
+  }
 
-    const gradingHTML = f.colorGrading.map((g, gi) => `
-      <article class="grading-card">
-        <div class="ba-wrap" data-ba>
-          <img src="${g.before}" alt="${esc(g.title)} 원본 렌더" loading="lazy">
-          <div class="ba-after"><img src="${g.after}" alt="${esc(g.title)} 완성 영상 스틸" loading="lazy"></div>
-          <div class="ba-divider"></div>
-          <div class="ba-knob">◀▶</div>
-          <span class="ba-tag ba-tag--l">RAW RENDER</span>
-          <span class="ba-tag ba-tag--r">GRADED · ${g.tc}</span>
-          <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="${esc(g.title)} 컬러 그레이딩 비교">
-        </div>
-        <div class="grading-info">
-          <h4>0${gi + 1} // ${esc(g.title)}</h4>
-          <p>${esc(g.note)}</p>
-        </div>
+  function renderDetailsDrawerContent(w) {
+    // 1. Common Creator Focus Points
+    const pointsHTML = (w.storyPoints || []).map(pt => `
+      <article class="story-card">
+        <span class="story-card__tag">${esc(pt.label)}</span>
+        <h4>${esc(pt.title)}</h4>
+        <p>${esc(pt.body)}</p>
       </article>
     `).join('');
 
-    const p = f.process;
-    const processHTML = `
-      <div class="process-body">
-        <div>
-          <p class="process-row-title">01 // CONCEPT VISUALIZATION (VEHICLE × TIMEPIECE)</p>
-          <div class="process-2col">
-            ${p.concepts.map((c, i) => `
-              <figure class="proc-card" style="margin:0">
-                <img src="${c.src}" alt="${esc(c.title)}" loading="lazy" data-deck="lambo_hero" data-idx="${2 + i}">
-                <figcaption class="proc-card__txt">
-                  <small>${esc(c.tag)}</small>
-                  <h5>${esc(c.title)}</h5>
-                  <p>${esc(c.desc)}</p>
-                </figcaption>
-              </figure>
-            `).join('')}
+    let extraHTML = '';
+
+    // 2. Lamborghini Special: Color Grading Sliders + Concept/Process Report
+    if (w.storyType === 'lamborghini') {
+      const deckKey = 'lambo_process';
+      LIGHTBOX_DECKS[deckKey] = {
+        title: `${w.titleKo} — 제작 리포트 이미지`,
+        videoId: w.id,
+        url: w.url,
+        items: [
+          ...w.process.concepts.map(c => ({ type: 'img', src: c.src, tc: c.tag, sec: 0, cap: `${c.title} — ${c.desc}` })),
+          ...w.process.ideas.map(c => ({ type: 'img', src: c.src, tc: c.tag, sec: 0, cap: `${c.title} — ${c.desc}` })),
+          ...w.process.transitions.map(t => ({ type: 'img', src: t.src, tc: t.tc, sec: 29, cap: `${t.title} — ${t.desc}` }))
+        ]
+      };
+
+      extraHTML = `
+        <p class="sub-heading">COLOR GRADING · 원본 렌더 vs 완성 영상 비교 (슬라이더를 좌우로 드래그해 보세요)</p>
+        <div class="grading-grid">
+          ${w.colorGrading.map((g, gi) => `
+            <article class="grading-card">
+              <div class="ba-wrap" data-ba>
+                <img src="${g.before}" alt="${esc(g.title)} 원본 렌더" loading="lazy">
+                <div class="ba-after"><img src="${g.after}" alt="${esc(g.title)} 완성 영상" loading="lazy"></div>
+                <div class="ba-divider"></div>
+                <div class="ba-knob">◀▶</div>
+                <span class="ba-tag ba-tag--l">RAW RENDER</span>
+                <span class="ba-tag ba-tag--r">GRADED · ${g.tc}</span>
+                <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="${esc(g.title)} 비교">
+              </div>
+              <div class="grading-card__txt">
+                <h5>0${gi + 1}. ${esc(g.title)}</h5>
+                <p>${esc(g.note)}</p>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+
+        <p class="sub-heading">CONCEPT &amp; EXPLODED 3D ARCHITECTURE</p>
+        <div class="media-grid-2" style="margin-bottom:18px">
+          ${w.process.concepts.map((c, i) => `
+            <figure class="media-card">
+              <img src="${c.src}" alt="${esc(c.title)}" loading="lazy" data-deck="${deckKey}" data-idx="${i}">
+              <figcaption><small>${esc(c.tag)}</small><h5>${esc(c.title)}</h5><p>${esc(c.desc)}</p></figcaption>
+            </figure>
+          `).join('')}
+        </div>
+        <div class="media-grid-4" style="margin-bottom:18px">
+          ${w.process.ideas.map((c, i) => `
+            <figure class="media-card">
+              <img src="${c.src}" alt="${esc(c.title)}" loading="lazy" data-deck="${deckKey}" data-idx="${2 + i}">
+              <figcaption><small>${esc(c.tag)}</small><h5>${esc(c.title)}</h5><p>${esc(c.desc)}</p></figcaption>
+            </figure>
+          `).join('')}
+        </div>
+
+        <p class="sub-heading">MATCH-CUT TRANSITION · 교량 사선 → 시계 분침 (00:29.26 – 00:30.63)</p>
+        <div class="media-grid-3">
+          ${w.process.transitions.map((t, i) => `
+            <figure class="media-card">
+              <img src="${t.src}" alt="${esc(t.title)}" loading="lazy" data-deck="${deckKey}" data-idx="${6 + i}">
+              <figcaption><small>TC ${esc(t.tc)}</small><h5>${esc(t.title)}</h5><p>${esc(t.desc)}</p></figcaption>
+            </figure>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // 3. Perseus Special: Sound Quality Comparison Engineering Report + HD Key Stills
+    if (w.storyType === 'perseus_sound' && w.soundReport) {
+      const sr = w.soundReport;
+      const stillDeck = `stills_${w.id}`;
+      LIGHTBOX_DECKS[stillDeck] = {
+        title: `${w.titleKo} — 포스터 & 주요 스틸`,
+        videoId: w.id,
+        url: w.url,
+        items: [
+          { type: 'img', src: w.poster, tc: 'POSTER', sec: 0, cap: `${w.titleKo} 공식 키 포스터` },
+          ...w.keyStills.map((s, i) => ({ type: 'img', src: s.src, tc: `STILL 0${i + 1}`, sec: 0, cap: s.cap }))
+        ]
+      };
+
+      extraHTML = `
+        <p class="sub-heading">SOUND QUALITY ANALYSIS · AI 생성 원본 vs 페르세우스 직접 제작 사운드 비교</p>
+        <div class="sound-hero">
+          <div class="score-card">
+            <small>AI 생성 원본 (편집 전)</small>
+            <div class="score-card__num" style="color:var(--text-dim)">${sr.aiScore}<span style="font-size:18px;font-weight:400"> / 100</span></div>
+            <p>평면 모노 · 강약 변화 부족 · 이질적 효과음</p>
+          </div>
+          <div class="score-card score-card--highlight">
+            <small>페르세우스 직접 제작본 (74.6초)</small>
+            <div class="score-card__num holo-pearl">${sr.customScore}<span style="font-size:18px;font-weight:400"> / 100</span></div>
+            <p>AI 원본 대비 +26점 향상 · 공간감·강약 대폭 개선</p>
+          </div>
+          <div class="score-card">
+            <small>리미터(-1.5dB) 마스터링 최적화 시</small>
+            <div class="score-card__num" style="color:var(--pearl-mint)">${sr.optimizedScore}<span style="font-size:18px;font-weight:400"> / 100</span></div>
+            <p>시네마틱 완성 기준(70점+) 상회 잠재력</p>
           </div>
         </div>
 
-        <div>
-          <p class="process-row-title">02 // IDEA NOTES · REFERENCE · EXPLODED 3D · CAMERA PATH</p>
-          <div class="process-4col">
-            ${p.ideas.map((c, i) => `
-              <figure class="proc-card" style="margin:0">
-                <img src="${c.src}" alt="${esc(c.title)}" loading="lazy" data-deck="lambo_hero" data-idx="${4 + i}">
-                <figcaption class="proc-card__txt">
-                  <small>${esc(c.tag)}</small>
-                  <h5>${esc(c.title)}</h5>
-                  <p>${esc(c.desc)}</p>
-                </figcaption>
-              </figure>
-            `).join('')}
-          </div>
-        </div>
-
-        <div>
-          <p class="process-row-title">03 // MATCH-CUT TRANSITION &amp; AI SOUND DESIGN</p>
-          <div class="process-3col" style="margin-bottom:14px">
-            ${p.transitions.map((tr, i) => `
-              <figure class="proc-card" style="margin:0">
-                <img src="${tr.src}" alt="${esc(tr.title)}" loading="lazy" data-deck="lambo_hero" data-idx="${8 + i}">
-                <figcaption class="proc-card__txt">
-                  <small>TC ${esc(tr.tc)}</small>
-                  <h5>${esc(tr.title)}</h5>
-                  <p>${esc(tr.desc)}</p>
-                </figcaption>
-              </figure>
-            `).join('')}
-          </div>
-          <div class="process-2col">
-            ${p.sound.map(s => `
-              <div class="proc-card">
-                <div class="proc-card__txt">
-                  <small>${esc(s.tool)} · ${esc(s.role)}</small>
-                  <p style="margin-top:6px">${esc(s.desc)}</p>
+        <div class="sound-metrics">
+          ${sr.metrics.map(mt => `
+            <div class="metric-row">
+              <div class="metric-row__top">
+                <strong>${esc(mt.name)}</strong>
+                <span>만점 ${mt.max}점</span>
+              </div>
+              <div class="bar-pair">
+                <div class="bar-line">
+                  <span>AI 원본</span>
+                  <div class="bar-track"><div class="bar-fill--ai" style="width:${Math.round((mt.ai / mt.max) * 100)}%"></div></div>
+                  <span style="text-align:right">${mt.ai}점 · ${esc(mt.aiVal)}</span>
                 </div>
+                <div class="bar-line">
+                  <span style="color:var(--pearl-white)">제작본</span>
+                  <div class="bar-track"><div class="bar-fill--custom" style="width:${Math.round((mt.custom / mt.max) * 100)}%"></div></div>
+                  <span style="text-align:right;color:var(--pearl-ice)">${mt.custom}점 · ${esc(mt.customVal)}</span>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <p class="sub-heading">DYNAMIC NARRATIVE ARC · 74.6초 사운드 기승전결 곡선</p>
+        <div class="arc-grid">
+          ${sr.arc.map(a => `
+            <div class="arc-step">
+              <small>${esc(a.time)}s</small>
+              <h5>${esc(a.phase)}</h5>
+              <p>${esc(a.desc)}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <p class="sub-heading">KEY CINEMATIC STILLS</p>
+        <div class="media-grid-3">
+          ${w.keyStills.map((s, si) => `
+            <figure class="media-card">
+              <img src="${s.src}" alt="${esc(s.cap)}" loading="lazy" data-deck="${stillDeck}" data-idx="${si + 1}">
+              <figcaption><small>STILL 0${si + 1}</small><h5>${esc(s.cap)}</h5></figcaption>
+            </figure>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // 4. Clytemnestra Special: Key Stills + Original English/Korean Lyrics
+    if (w.storyType === 'clytemnestra' && w.lyrics) {
+      const stillDeck = `stills_${w.id}`;
+      LIGHTBOX_DECKS[stillDeck] = {
+        title: `${w.titleKo} — 포스터 & 주요 스틸`,
+        videoId: w.id,
+        url: w.url,
+        items: [
+          { type: 'img', src: w.poster, tc: 'POSTER', sec: 0, cap: `${w.titleKo} 공식 키 포스터` },
+          ...w.keyStills.map((s, i) => ({ type: 'img', src: s.src, tc: `STILL 0${i + 1}`, sec: 0, cap: s.cap }))
+        ]
+      };
+
+      extraHTML = `
+        <p class="sub-heading">KEY CINEMATIC STILLS</p>
+        <div class="media-grid-3">
+          ${w.keyStills.map((s, si) => `
+            <figure class="media-card">
+              <img src="${s.src}" alt="${esc(s.cap)}" loading="lazy" data-deck="${stillDeck}" data-idx="${si + 1}">
+              <figcaption><small>STILL 0${si + 1}</small><h5>${esc(s.cap)}</h5></figcaption>
+            </figure>
+          `).join('')}
+        </div>
+
+        <p class="sub-heading">ORIGINAL LYRICS &amp; NARRATIVE HIGHLIGHTS</p>
+        <div class="lyrics-grid">
+          ${w.lyrics.map(ly => `
+            <div class="lyric-card">
+              <small>${esc(ly.section)}</small>
+              <p class="en">${esc(ly.en)}</p>
+              <p class="ko">${esc(ly.ko)}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="details-header">
+        <div>
+          <h3>제작 이야기 · Production Notes</h3>
+          <p>${esc(w.titleKo)} 작업에서 특히 공들인 연출·편집·사운드 포인트를 정리했습니다.</p>
+        </div>
+        <button class="stage-nav-btn" id="closeDetailsBtn">상세 접기 ↑</button>
+      </div>
+      <div class="story-grid">${pointsHTML}</div>
+      ${extraHTML}
+    `;
+  }
+
+  function renderActiveStage() {
+    const mount = document.getElementById('stageMount');
+    if (!mount) return;
+    const wIdx = ALL_WORKS.findIndex(x => x.id === selectedWorkId);
+    const w = ALL_WORKS[wIdx >= 0 ? wIdx : 0];
+
+    const isHD = Boolean(w.hdSheet);
+    const frameCount = isHD ? 24 : (densityDeep ? w.fullFrames : w.defaultFrames);
+    const frames = buildWorkFrames(w, frameCount);
+    const deckKey = `stage_${w.id}`;
+    LIGHTBOX_DECKS[deckKey] = {
+      title: `${w.index} · ${w.titleKo}`,
+      videoId: w.id,
+      url: w.url,
+      items: frames
+    };
+
+    const gridCols = isHD ? 4 : w.gridCols;
+    const gridClass = gridCols === 6 ? 'sheet-grid sheet-grid--6' : 'sheet-grid sheet-grid--4';
+    const cellClass = w.ratio === '9:16' ? 'sheet-cell sheet-cell--vertical' : 'sheet-cell';
+
+    const previewHTML = w.secondaryThumb
+      ? `<div class="stage-preview stage-preview--split" data-play-yt="${w.id}" data-play-title="${esc(w.titleKo)}" data-play-url="${w.url}">
+           <img src="${w.thumb}" alt="${esc(w.titleKo)}">
+           <img src="${w.secondaryThumb}" alt="${esc(w.titleKo)} 시계 정면">
+           <span class="stage-preview__play">▶ 영상 바로 재생</span>
+         </div>`
+      : `<div class="stage-preview" data-play-yt="${w.id}" data-play-title="${esc(w.titleKo)}" data-play-url="${w.url}">
+           <img src="${w.thumb}" alt="${esc(w.titleKo)}">
+           <span class="stage-preview__play">▶ 영상 바로 재생</span>
+         </div>`;
+
+    const densityHTML = isHD
+      ? `<span class="sheet-live" id="stageLiveTc">24F HD STORYBOARD · 프레임에 마우스를 올려 보세요</span>`
+      : `
+        <span class="sheet-live" id="stageLiveTc">프레임 클릭 시 확대 &amp; 해당 구간부터 재생</span>
+        <div class="density-pills" role="group" aria-label="프레임 밀도">
+          <button class="${!densityDeep ? 'active' : ''}" data-set-density="normal">${w.defaultFrames}F 기본</button>
+          <button class="${densityDeep ? 'active' : ''}" data-set-density="deep">${w.fullFrames}F 상세</button>
+        </div>
+      `;
+
+    mount.innerHTML = `
+      <div class="stage-shell">
+        <div class="stage-topbar">
+          <div class="stage-crumb">
+            <span class="idx-chip">${w.index} / 08</span>
+            <span>${esc(w.catLabel)}</span>
+            <span>·</span>
+            <span>${esc(w.specs)}</span>
+          </div>
+          <div class="stage-nav">
+            <button class="stage-nav-btn" id="prevWorkBtn">← 이전 작품</button>
+            <button class="stage-nav-btn" id="nextWorkBtn">다음 작품 →</button>
+          </div>
+        </div>
+
+        <div class="stage-hero">
+          <div>
+            <h2 class="stage-title">${esc(w.titleKo)}</h2>
+            <p class="stage-en">${esc(w.titleEn)}</p>
+            <p class="stage-summary">${esc(w.summary)}</p>
+            <div class="stage-specs">
+              <span class="spec-chip">러닝타임 ${esc(w.duration)}</span>
+              <span class="spec-chip">화면비 ${esc(w.ratio)}</span>
+              ${w.tools.map(t => `<span class="spec-chip">${esc(t)}</span>`).join('')}
+            </div>
+            <div class="stage-actions">
+              <button class="pill-btn pill-btn--mint" id="toggleDetailsBtn" aria-expanded="${detailsOpen}">
+                <span>${detailsOpen ? '제작 이야기 접기 ↑' : '제작 이야기 · 상세 보기 ↗'}</span>
+                <span class="mono-sub">/ DETAILS</span>
+              </button>
+              <button class="pill-btn pill-btn--glass" data-play-yt="${w.id}" data-play-title="${esc(w.titleKo)}" data-play-url="${w.url}">
+                <span>영상 재생 ▶</span>
+              </button>
+              <a class="pill-btn pill-btn--glass" href="${w.url}" target="_blank" rel="noopener noreferrer">
+                <span>YouTube ↗</span>
+              </a>
+            </div>
+          </div>
+          ${previewHTML}
+        </div>
+
+        <div class="sheet-block">
+          <div class="sheet-block__head">
+            <h3 class="sheet-block__title">
+              <span>프레임 컨택트 시트</span>
+              <small>${frames.length} FRAMES · 재생 없이 한눈에 전체 흐름 확인</small>
+            </h3>
+            <div class="sheet-controls">${densityHTML}</div>
+          </div>
+          <div class="${gridClass}">
+            ${frames.map((fr, idx) => `
+              <div class="${cellClass}"
+                   role="button" tabindex="0"
+                   style="background-image:url('${fr.file}');background-size:${fr.bgSize};background-position:${fr.bgPos};"
+                   data-deck="${deckKey}" data-idx="${idx}"
+                   data-hover-tc="TC ${esc(fr.tc)} · ${esc(fr.cap)}">
+                <span class="sheet-cell__tc">${esc(fr.tc)}</span>
+                ${w.hdSheet ? `<span class="sheet-cell__cap">${esc(fr.cap)}</span>` : ''}
               </div>
             `).join('')}
           </div>
         </div>
+
+        <div class="details-drawer${detailsOpen ? ' open' : ''}" id="detailsDrawer">
+          ${renderDetailsDrawerContent(w)}
+        </div>
       </div>
     `;
 
-    root.innerHTML = `
-      <div class="featured-grid frame-box">
-        <div class="featured-visuals">
-          ${f.heroStills.map((s, i) => `
-            <figure class="featured-still" data-deck="lambo_hero" data-idx="${i}">
-              <img src="${s.src}" alt="${esc(s.label)}">
-              <figcaption><span>${esc(s.label)}</span><span>TC ${esc(s.tc)}</span></figcaption>
-            </figure>
-          `).join('')}
-        </div>
-        <div class="featured-meta">
-          <div>
-            <div class="work-module__kicker" style="--work-accent:var(--holo-lime)">
-              <span class="work-module__idx">${f.index}</span>
-              <span>FLAGSHIP CONCEPT FILM · 3D &amp; AI BRAND COLLAB</span>
-            </div>
-            <h3>${esc(f.titleKo)}</h3>
-            <p class="en-sub">${esc(f.titleEn)}</p>
-            <p class="desc">${esc(f.summary)}</p>
-          </div>
-          <div class="spec-table">
-            <div class="spec-cell"><small>DURATION</small><strong>${f.duration}</strong></div>
-            <div class="spec-cell"><small>RESOLUTION</small><strong>${f.resolution} · ${f.fps}</strong></div>
-            <div class="spec-cell"><small>STORYBOARD</small><strong>52 SHOTS / 24F HD SHEET</strong></div>
-            <div class="spec-cell"><small>RELEASE</small><strong>${f.date}</strong></div>
-          </div>
-          <div class="tool-tags">${f.tools.map(t => `<span class="tool-tag">${esc(t)}</span>`).join('')}</div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn-frame btn-frame--primary" data-play-yt="${f.id}" data-play-title="${esc(f.titleKo)}" data-play-url="${f.url}">
-              <span>WATCH FILM INLINE</span>
-              <span class="btn-frame__arrow"><span>▶</span></span>
-            </button>
-            <a class="btn-frame" href="${f.url}" target="_blank" rel="noopener noreferrer">
-              <span>YOUTUBE</span>
-              <span class="btn-frame__arrow"><span>↗</span></span>
-            </a>
-          </div>
-        </div>
-      </div>
+    // Wire Prev / Next Work
+    document.getElementById('prevWorkBtn').addEventListener('click', () => {
+      const nextIdx = (wIdx - 1 + ALL_WORKS.length) % ALL_WORKS.length;
+      selectWork(ALL_WORKS[nextIdx].id, false);
+    });
+    document.getElementById('nextWorkBtn').addEventListener('click', () => {
+      const nextIdx = (wIdx + 1) % ALL_WORKS.length;
+      selectWork(ALL_WORKS[nextIdx].id, false);
+    });
 
-      <div class="tab-bar">
-        <div class="tab-group" role="tablist">
-          <button class="tab-btn active" data-tab="sheet" role="tab" aria-selected="true">CONTACT SHEET · 24F HD</button>
-          <button class="tab-btn" data-tab="grading" role="tab" aria-selected="false">COLOR GRADING · BEFORE / AFTER</button>
-          <button class="tab-btn" data-tab="process" role="tab" aria-selected="false">CONCEPT · 3D · SOUND REPORT</button>
-        </div>
-        <div class="tab-live-tc" id="lamboLiveTc">HOVER ANY FRAME TO INSPECT // 24 HD STILLS</div>
-      </div>
+    // Wire Toggle Details Pill Button
+    const toggleBtn = document.getElementById('toggleDetailsBtn');
+    const drawer = document.getElementById('detailsDrawer');
+    toggleBtn.addEventListener('click', () => {
+      detailsOpen = !detailsOpen;
+      drawer.classList.toggle('open', detailsOpen);
+      toggleBtn.setAttribute('aria-expanded', String(detailsOpen));
+      toggleBtn.querySelector('span:first-child').textContent = detailsOpen ? '제작 이야기 접기 ↑' : '제작 이야기 · 상세 보기 ↗';
+      if (detailsOpen) {
+        setTimeout(() => drawer.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      }
+    });
+    const closeDetailsBtn = document.getElementById('closeDetailsBtn');
+    if (closeDetailsBtn) {
+      closeDetailsBtn.addEventListener('click', () => {
+        detailsOpen = false;
+        drawer.classList.remove('open');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.querySelector('span:first-child').textContent = '제작 이야기 · 상세 보기 ↗';
+      });
+    }
 
-      <div class="tab-panel active" data-panel="sheet">
-        <div class="sheet-grid sheet-grid--4">${sheetHTML}</div>
-      </div>
-      <div class="tab-panel" data-panel="grading">
-        <div class="grading-list">${gradingHTML}</div>
-      </div>
-      <div class="tab-panel" data-panel="process">
-        ${processHTML}
-      </div>
-    `;
-
-    // Wire Case Study Tabs
-    const tabBtns = root.querySelectorAll('.tab-btn');
-    const panels = root.querySelectorAll('.tab-panel');
-    const liveTc = document.getElementById('lamboLiveTc');
-    const tabHints = {
-      sheet: 'HOVER ANY FRAME TO INSPECT // 24 HD STILLS',
-      grading: 'DRAG SLIDERS LEFT / RIGHT // RAW vs GRADED',
-      process: 'CLICK ANY VISUAL TO ZOOM // PRODUCTION REPORT'
-    };
-    tabBtns.forEach(btn => {
+    // Wire Density Pills
+    mount.querySelectorAll('[data-set-density]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const key = btn.dataset.tab;
-        tabBtns.forEach(b => {
-          b.classList.toggle('active', b === btn);
-          b.setAttribute('aria-selected', String(b === btn));
-        });
-        panels.forEach(p => p.classList.toggle('active', p.dataset.panel === key));
-        if (liveTc && tabHints[key]) liveTc.textContent = tabHints[key];
+        densityDeep = btn.dataset.setDensity === 'deep';
+        renderActiveStage();
       });
     });
 
-    // Wire Before/After Color Grading Sliders
-    root.querySelectorAll('[data-ba]').forEach(wrap => {
+    // Wire Before/After Sliders if present
+    mount.querySelectorAll('[data-ba]').forEach(wrap => {
       const range = wrap.querySelector('.ba-range');
       const after = wrap.querySelector('.ba-after');
       const div = wrap.querySelector('.ba-divider');
       const knob = wrap.querySelector('.ba-knob');
-      const sync = val => {
-        after.style.clipPath = `inset(0 0 0 ${val}%)`;
-        div.style.left = val + '%';
-        knob.style.left = val + '%';
+      const sync = v => {
+        after.style.clipPath = `inset(0 0 0 ${v}%)`;
+        div.style.left = v + '%';
+        knob.style.left = v + '%';
       };
       range.addEventListener('input', () => sync(range.value));
       sync(50);
     });
   }
 
-  /* ========================================================================
-     5. RENDER CONTACT SHEET ARCHIVE (ALL 7 WORKS WITH DENSITY TOGGLE)
-     ======================================================================== */
-  function renderSheetCells(work, count) {
-    const frames = buildVideoFrames(work.id, count);
-    const deckKey = `work_${work.id}`;
-    LIGHTBOX_DECKS[deckKey] = {
-      title: `${work.index} // ${work.titleKo}`,
-      videoId: work.id,
-      url: work.url,
-      items: frames
-    };
-    const cls = work.ratio === '9:16' ? 'sheet-cell sheet-cell--vertical' : 'sheet-cell';
-    return frames.map((fr, idx) => `
-      <div class="${cls}"
-           role="button" tabindex="0"
-           style="background-image:url('${fr.file}');background-size:${fr.bgSize};background-position:${fr.bgPos};"
-           data-deck="${deckKey}" data-idx="${idx}"
-           data-hover-target="readout_${work.id}"
-           data-hover-text="TC ${fr.tc} · FRAME ${String(idx + 1).padStart(2, '0')} / ${String(frames.length).padStart(2, '0')} — 클릭하여 확대">
-        <span class="sheet-cell__tc">${fr.tc}</span>
-      </div>
-    `).join('');
+  function selectWork(id, shouldScroll) {
+    selectedWorkId = id;
+    densityDeep = false;
+    detailsOpen = false;
+    renderPanelGrid();
+    renderActiveStage();
+    if (shouldScroll) {
+      const sec = document.getElementById('workStage');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
-  function renderArchive() {
-    const stack = document.getElementById('archiveStack');
-    if (!stack) return;
-
-    stack.innerHTML = PORTFOLIO_WORKS.map(w => {
-      const gridClass = w.gridCols === 6 ? 'sheet-grid sheet-grid--6' : 'sheet-grid sheet-grid--4';
-      const totalAvail = SB_MANIFEST[w.id] ? SB_MANIFEST[w.id].totalFrames : w.defaultFrames;
-
-      // Optional Poster + HD Key Stills for Cinematic Trailers
-      let cinemaBlock = '';
-      if (w.poster && w.keyStills) {
-        const stillDeck = `stills_${w.id}`;
-        LIGHTBOX_DECKS[stillDeck] = {
-          title: `${w.titleKo} — POSTER & HD STILLS`,
-          videoId: w.id,
-          url: w.url,
-          items: [
-            { type: 'img', src: w.poster, tc: 'POSTER', sec: 0, cap: `${w.titleEn} — Official Poster` },
-            ...w.keyStills.map((s, i) => ({ type: 'img', src: s.src, tc: `STILL 0${i + 1}`, sec: 0, cap: s.cap }))
-          ]
-        };
-        cinemaBlock = `
-          <div class="cinema-showcase">
-            <div class="cinema-poster">
-              <img src="${w.poster}" alt="${esc(w.posterAlt || w.titleKo)}" loading="lazy" data-deck="${stillDeck}" data-idx="0">
-              <span>OFFICIAL KEY POSTER // CLICK TO ZOOM</span>
-            </div>
-            <div class="cinema-stills">
-              ${w.keyStills.map((s, si) => `
-                <figure class="cinema-still" data-deck="${stillDeck}" data-idx="${si + 1}">
-                  <img src="${s.src}" alt="${esc(s.cap)}" loading="lazy">
-                  <figcaption>${esc(s.cap)}</figcaption>
-                </figure>
-              `).join('')}
-            </div>
-          </div>
-        `;
+  function initSelectors() {
+    document.addEventListener('click', e => {
+      const card = e.target.closest('[data-select-work]');
+      if (card) {
+        selectWork(card.dataset.selectWork, true);
+        return;
       }
-
-      return `
-        <article class="work-module frame-box" id="work-${w.id}" data-cat="${w.category}" style="--work-accent:${w.accent}">
-          <header class="work-module__top">
-            <div>
-              <div class="work-module__kicker">
-                <span class="work-module__idx">${w.index}</span>
-                <span>${esc(w.badge)}</span>
-                <span>·</span>
-                <span>${w.duration}</span>
-                <span>·</span>
-                <span>${w.ratio}</span>
-              </div>
-              <h3 class="work-module__title">${esc(w.titleKo)}</h3>
-              <p class="work-module__en">${esc(w.titleEn)}</p>
-              <p class="work-module__desc">${esc(w.desc)}</p>
-              <div class="tool-tags" style="margin-top:12px">
-                ${w.tools.map(t => `<span class="tool-tag">${esc(t)}</span>`).join('')}
-              </div>
-            </div>
-            <div class="work-module__actions">
-              <div class="density-toggle" data-density="${w.id}">
-                <button class="active" data-count="${w.defaultFrames}">${w.defaultFrames}F SHEET</button>
-                <button data-count="${Math.min(w.fullFrames, totalAvail)}">DEEP ${Math.min(w.fullFrames, totalAvail)}F</button>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button class="btn-frame" data-play-yt="${w.id}" data-play-title="${esc(w.titleKo)}" data-play-url="${w.url}">
-                  <span>PLAY</span>
-                  <span class="btn-frame__arrow"><span>▶</span></span>
-                </button>
-                <a class="btn-frame" href="${w.url}" target="_blank" rel="noopener noreferrer">
-                  <span>YT</span>
-                  <span class="btn-frame__arrow"><span>↗</span></span>
-                </a>
-              </div>
-            </div>
-          </header>
-
-          ${cinemaBlock}
-
-          <div class="${gridClass}" id="grid_${w.id}">
-            ${renderSheetCells(w, w.defaultFrames)}
-          </div>
-
-          <footer class="work-module__foot">
-            <span>CONTACT SHEET // ${totalAvail} SOURCE FRAMES INDEXED · NO PLAYBACK REQUIRED</span>
-            <span class="live-readout" id="readout_${w.id}">HOVER FRAME TO SCRUB TIMECODE</span>
-          </footer>
-        </article>
-      `;
-    }).join('');
-
-    // Wire density toggle buttons
-    stack.querySelectorAll('[data-density]').forEach(group => {
-      const id = group.dataset.density;
-      const work = PORTFOLIO_WORKS.find(w => w.id === id);
-      const grid = document.getElementById('grid_' + id);
-      group.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const cnt = Number(btn.dataset.count);
-          group.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
-          grid.innerHTML = renderSheetCells(work, cnt);
-        });
-      });
+      const fBtn = e.target.closest('[data-filter]');
+      if (fBtn) {
+        currentFilter = fBtn.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b === fBtn));
+        renderPanelGrid();
+        // If current selected work is hidden by filter, select first matching work
+        const visible = ALL_WORKS.filter(w => currentFilter === 'all' || w.category === currentFilter);
+        if (visible.length && !visible.some(w => w.id === selectedWorkId)) {
+          selectWork(visible[0].id, false);
+        }
+      }
     });
 
-    // Wire Category Filters
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    const featuredSec = document.getElementById('featured');
-    filterBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const f = btn.dataset.filter;
-        filterBtns.forEach(b => b.classList.toggle('active', b === btn));
-        if (featuredSec) {
-          featuredSec.style.display = (f === 'all' || f === 'brand') ? '' : 'none';
-        }
-        stack.querySelectorAll('.work-module').forEach(mod => {
-          mod.classList.toggle('hidden', f !== 'all' && mod.dataset.cat !== f);
-        });
-      });
+    document.addEventListener('mouseover', e => {
+      const cell = e.target.closest('[data-hover-tc]');
+      if (!cell) return;
+      const live = document.getElementById('stageLiveTc');
+      if (live) live.textContent = cell.dataset.hoverTc;
     });
   }
 
   /* ========================================================================
-     6. TACTICAL LIGHTBOX (FRAME INSPECTOR + INLINE YOUTUBE PLAYER)
+     5. LIGHTBOX (ZOOMED FRAME + INLINE TIMESTAMP YOUTUBE PLAYER)
      ======================================================================== */
   function initLightbox() {
     const lb = document.getElementById('lightbox');
@@ -817,9 +766,9 @@
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowfullscreen></iframe>
         `;
-        lbPlayBtn.textContent = 'FRAME VIEW';
-        lbCap.textContent = `PLAYING INLINE // ${activeDeck.title}`;
-        lbCount.textContent = 'YOUTUBE STREAM';
+        lbPlayBtn.textContent = '프레임 보기';
+        lbCap.textContent = activeDeck.title;
+        lbCount.textContent = 'YOUTUBE PLAY';
         lbPrev.style.display = 'none';
         lbNext.style.display = 'none';
         lbStrip.style.display = 'none';
@@ -829,27 +778,26 @@
       lbPrev.style.display = activeDeck.items.length > 1 ? 'grid' : 'none';
       lbNext.style.display = activeDeck.items.length > 1 ? 'grid' : 'none';
       lbStrip.style.display = activeDeck.items.length > 1 ? 'flex' : 'none';
-      lbPlayBtn.textContent = item.sec ? `▶ PLAY FROM ${item.tc}` : '▶ PLAY VIDEO';
+      lbPlayBtn.textContent = item.sec ? `▶ ${item.tc}부터 재생` : '▶ 영상 재생';
 
       if (item.type === 'sprite') {
-        const vCls = item.isShorts ? 'lb-sprite-frame lb-sprite-frame--vertical' : 'lb-sprite-frame';
-        lbStage.innerHTML = `<div class="${vCls}" style="background-image:url('${item.file}');background-size:${item.bgSize};background-position:${item.bgPos};"></div>`;
+        const cls = item.isShorts ? 'lb-sprite-frame lb-sprite-frame--vertical' : 'lb-sprite-frame';
+        lbStage.innerHTML = `<div class="${cls}" style="background-image:url('${item.file}');background-size:${item.bgSize};background-position:${item.bgPos};"></div>`;
       } else {
         lbStage.innerHTML = `<img class="lb-img" src="${item.src}" alt="${esc(item.cap)}">`;
       }
 
       lbCap.textContent = item.cap || '';
       lbCount.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(activeDeck.items.length).padStart(2, '0')} · ${item.tc || ''}`;
-
       lbStrip.innerHTML = activeDeck.items.map((it, i) =>
         `<button class="lb-strip__dot${i === activeIdx ? ' active' : ''}" data-jump="${i}">${esc(it.tc || String(i + 1).padStart(2, '0'))}</button>`
       ).join('');
-      const activeDot = lbStrip.querySelector('.active');
-      if (activeDot) activeDot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      const act = lbStrip.querySelector('.active');
+      if (act) act.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
 
-    function openDeck(deckKey, idx) {
-      const deck = LIGHTBOX_DECKS[deckKey];
+    function openDeck(key, idx) {
+      const deck = LIGHTBOX_DECKS[key];
       if (!deck) return;
       activeDeck = deck;
       activeIdx = (idx + deck.items.length) % deck.items.length;
@@ -860,12 +808,7 @@
     }
 
     function openDirectVideo(videoId, title, url) {
-      activeDeck = {
-        title,
-        videoId,
-        url,
-        items: [{ type: 'video', sec: 0, tc: '00:00', cap: title }]
-      };
+      activeDeck = { title, videoId, url, items: [{ type: 'video', sec: 0, tc: '00:00', cap: title }] };
       activeIdx = 0;
       videoMode = true;
       lb.classList.add('open');
@@ -881,67 +824,26 @@
       videoMode = false;
     }
 
-    // Event delegation for contact sheet cells, stills, and inline play buttons
     document.addEventListener('click', e => {
-      const playTrigger = e.target.closest('[data-play-yt]');
-      if (playTrigger) {
-        openDirectVideo(playTrigger.dataset.playYt, playTrigger.dataset.playTitle, playTrigger.dataset.playUrl);
-        return;
-      }
-      const deckTrigger = e.target.closest('[data-deck]');
-      if (deckTrigger) {
-        openDeck(deckTrigger.dataset.deck, Number(deckTrigger.dataset.idx || 0));
-        return;
-      }
-      const jumpBtn = e.target.closest('[data-jump]');
-      if (jumpBtn && activeDeck) {
-        activeIdx = Number(jumpBtn.dataset.jump);
-        videoMode = false;
-        renderStage();
-      }
+      const p = e.target.closest('[data-play-yt]');
+      if (p) { openDirectVideo(p.dataset.playYt, p.dataset.playTitle, p.dataset.playUrl); return; }
+      const d = e.target.closest('[data-deck]');
+      if (d) { openDeck(d.dataset.deck, Number(d.dataset.idx || 0)); return; }
+      const j = e.target.closest('[data-jump]');
+      if (j && activeDeck) { activeIdx = Number(j.dataset.jump); videoMode = false; renderStage(); }
     });
 
-    // Hover live timecode readout delegation
-    document.addEventListener('mouseover', e => {
-      const cell = e.target.closest('[data-hover-target]');
-      if (!cell) return;
-      const target = document.getElementById(cell.dataset.hoverTarget);
-      if (target) target.textContent = cell.dataset.hoverText;
-    });
-
-    // Keyboard support for cells + lightbox
     document.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        const focused = document.activeElement;
-        if (focused && focused.dataset && focused.dataset.deck) {
-          e.preventDefault();
-          openDeck(focused.dataset.deck, Number(focused.dataset.idx || 0));
-          return;
-        }
-      }
       if (!lb.classList.contains('open')) return;
       if (e.key === 'Escape') close();
       if (!videoMode && activeDeck && activeDeck.items.length > 1) {
-        if (e.key === 'ArrowLeft') {
-          activeIdx = (activeIdx - 1 + activeDeck.items.length) % activeDeck.items.length;
-          renderStage();
-        } else if (e.key === 'ArrowRight') {
-          activeIdx = (activeIdx + 1) % activeDeck.items.length;
-          renderStage();
-        }
+        if (e.key === 'ArrowLeft') { activeIdx = (activeIdx - 1 + activeDeck.items.length) % activeDeck.items.length; renderStage(); }
+        if (e.key === 'ArrowRight') { activeIdx = (activeIdx + 1) % activeDeck.items.length; renderStage(); }
       }
     });
 
-    lbPrev.addEventListener('click', () => {
-      if (!activeDeck) return;
-      activeIdx = (activeIdx - 1 + activeDeck.items.length) % activeDeck.items.length;
-      renderStage();
-    });
-    lbNext.addEventListener('click', () => {
-      if (!activeDeck) return;
-      activeIdx = (activeIdx + 1) % activeDeck.items.length;
-      renderStage();
-    });
+    lbPrev.addEventListener('click', () => { if (!activeDeck) return; activeIdx = (activeIdx - 1 + activeDeck.items.length) % activeDeck.items.length; renderStage(); });
+    lbNext.addEventListener('click', () => { if (!activeDeck) return; activeIdx = (activeIdx + 1) % activeDeck.items.length; renderStage(); });
     lbPlayBtn.addEventListener('click', () => {
       if (!activeDeck) return;
       if (activeDeck.items[0].type === 'video') { close(); return; }
@@ -955,9 +857,10 @@
   /* ========================================================================
      INIT
      ======================================================================== */
-  renderFeatured();
-  renderArchive();
+  initSocialCopy();
+  initPearlHoloCanvas();
+  renderPanelGrid();
+  renderActiveStage();
+  initSelectors();
   initLightbox();
-  initHUD();
-  initHoloCanvas();
 })();

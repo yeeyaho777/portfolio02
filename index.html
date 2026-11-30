@@ -3,248 +3,150 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>조은정 · ROOT&amp;BRANCH STUDIO — Film, 3D &amp; AI Video Contact Sheet Portfolio</title>
-  <meta name="description" content="조은정(Root&Branch Studio) 영상 포트폴리오. 람보르기니 × 리차드 밀 3D 콘셉트 필름, AI 시네마틱 트레일러, 스포츠 특집 편집, 프리미어 쇼릴 및 세로형 AI 광고를 프레임 컨택트 시트로 한눈에 감상할 수 있습니다.">
+  <title>조은정 · Root &amp; Branch Studio — 영상 포트폴리오</title>
+  <meta name="description" content="조은정(Root & Branch Studio) 영상·3D·AI 필름 포트폴리오. 재생하지 않고도 한눈에 흐름을 볼 수 있는 인터랙티브 프레임 컨택트 시트와 작품별 제작 이야기.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <!-- ===== TOP STRUCTURAL TELEMETRY STRIP ===== -->
-  <header class="top-strip">
-    <a href="#hero" class="top-strip__brand">
-      <span class="pip"></span>
-      <span>ROOT&amp;BRANCH</span>
-      <small>// CHO EUNJEONG</small>
-    </a>
-    <nav class="top-strip__nav" aria-label="주요 섹션">
-      <a class="pill-link active" href="#hero" data-sec="hero">INDEX</a>
-      <a class="pill-link" href="#featured" data-sec="featured">01 · REVUELTO × RM</a>
-      <a class="pill-link" href="#archive" data-sec="archive">CONTACT SHEETS [08]</a>
-      <a class="pill-link" href="#contact" data-sec="contact">INFO</a>
-    </nav>
-    <div class="top-strip__coords" aria-hidden="true">
-      <span>X</span><span class="coord-badge" id="hudX">0000</span>
-      <span>Y</span><span class="coord-badge coord-badge--holo" id="hudY">0000</span>
+  <!-- ===== AIRY TOP HEADER WITH SNS & CONTACT PILLS ===== -->
+  <header class="site-header">
+    <div class="header-pill">
+      <a href="#top" class="brand-mark">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span>ROOT &amp; BRANCH</span>
+        <span class="sub">조은정</span>
+      </a>
+      <nav class="sns-bar" aria-label="SNS 및 연락처">
+        <a class="sns-pill" href="https://notefolio.net/yeeyaho" target="_blank" rel="noopener noreferrer">Notefolio ↗</a>
+        <a class="sns-pill" href="https://youtube.com/@root.n.branch_studio?si=KQcGMIaY5yUY9JH3" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+        <a class="sns-pill" href="https://www.instagram.com/root.n.branch_studio" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+        <a class="sns-pill" href="https://www.threads.com/@root.n.branch_studio" target="_blank" rel="noopener noreferrer">Threads ↗</a>
+        <button class="sns-pill sns-pill--email" data-copy-email="rootnbranchstudio@gmail.com" title="클릭하여 이메일 주소 복사">
+          rootnbranchstudio@gmail.com
+        </button>
+      </nav>
     </div>
   </header>
 
-  <!-- ===== HERO: HOLOGRAPHIC SILHOUETTE + 4-CORNER HUD ===== -->
-  <section class="hero" id="hero">
+  <!-- ===== HERO: LIQUID-PEARL HOLOGRAM SILHOUETTE ===== -->
+  <section class="hero" id="top">
     <canvas id="holoCanvas" aria-hidden="true"></canvas>
-    <div class="hero__guides" aria-hidden="true"></div>
-
-    <div class="hero__hud-top">
-      <div class="radar-box">
-        <div class="radar-grid">
-          <div class="radar-blip" id="radarBlip"></div>
-        </div>
-        <div class="radar-meta">
-          <strong><span class="live-dot"></span>SIGNAL LOCKED // ARCHIVE 2026</strong>
-          <div>FRAME-FIRST VISUAL PORTFOLIO</div>
-          <div>35.1796° N · 129.0756° E</div>
-        </div>
-      </div>
-
-      <div class="hud-spec-panel">
-        <div><b>AI FILM DIRECTOR · 3D &amp; VIDEO EDITOR</b></div>
-        <div>STUDIO // <span class="accent">ROOT&amp;BRANCH</span></div>
-        <div>INDEXED // <b>08 WORKS · 400+ REAL FRAMES</b></div>
-      </div>
+    <div class="hero__frame-corners" aria-hidden="true">
+      <span class="corner-tick corner-tick--tl">+</span>
+      <span class="corner-tick corner-tick--tr">+</span>
+      <span class="corner-tick corner-tick--bl">+</span>
+      <span class="corner-tick corner-tick--br">+</span>
     </div>
 
-    <div class="hero__center">
-      <div class="hero__eyebrow">
-        <span class="pip"></span>
-        <span>VISUAL ARCHIVE · NO PLAYBACK REQUIRED</span>
+    <div class="hero__content">
+      <div class="hero__badge">
+        <span class="dot"></span>
+        <span>AI FILM · 3D VISUAL · VIDEO EDITING · SOUND</span>
       </div>
       <h1 class="hero__title">
         <span>CHO EUNJEONG</span>
-        <span class="sub-row holo-text">FRAME CONTACT ARCHIVE</span>
+        <span class="line-2 holo-pearl">Visual Contact Archive</span>
       </h1>
-      <p class="hero__desc">
-        영상을 일일이 재생하지 않아도 컷 리듬·색감·연출 의도를 한눈에 볼 수 있도록,
-        3D 브랜드 콘셉트 필름부터 AI 시네마틱 트레일러·스포츠 특집 편집·세로형 광고 쇼릴까지
-        전 작품의 장면을 <strong>인터랙티브 프레임 컨택트 시트</strong>로 펼쳤습니다.
+      <p class="hero__lead">
+        영상을 일일이 재생하지 않아도 컷 리듬·색감·연출 의도를 한눈에 살펴볼 수 있도록,
+        3D 브랜드 필름·AI 시네마 본편·스포츠 편집·세로형 AI 광고까지
+        각 작품을 <strong>개별 패널과 인터랙티브 프레임 컨택트 시트</strong>로 정리했습니다.
       </p>
-      <div class="hero__actions">
-        <a class="btn-frame btn-frame--primary" href="#featured">
-          <span>EXPLORE 01 · REVUELTO × RM</span>
-          <span class="btn-frame__arrow"><span>→</span></span>
+      <div class="hero__cta-row">
+        <a class="pill-btn pill-btn--pearl" href="#works">
+          <span>포트폴리오 패널 둘러보기</span>
+          <span class="mono-sub">08 WORKS ↓</span>
         </a>
-        <a class="btn-frame" href="#archive">
-          <span>ALL CONTACT SHEETS [08]</span>
-          <span class="btn-frame__arrow"><span>↓</span></span>
-        </a>
+        <button class="pill-btn pill-btn--glass" data-play-yt="LwPPXpp5sC4" data-play-title="Adobe Premiere Pro 쇼릴" data-play-url="https://youtu.be/LwPPXpp5sC4">
+          <span>프리미어 쇼릴 바로 보기 ▶</span>
+        </button>
       </div>
     </div>
 
-    <div class="hero__hud-bottom">
-      <div class="scroll-telemetry">
-        <div class="scroll-telemetry__row">
-          <span>SCAN PROGRESS</span>
-          <span id="scrollPct">000%</span>
-        </div>
-        <div class="stripe-bar">
-          <div class="stripe-bar__fill" id="scrollBar"></div>
-        </div>
-      </div>
-      <div class="hero__hint">MOVE CURSOR TO REFRACT · CLICK ANY FRAME TO INSPECT</div>
+    <div class="hero__whisper" aria-hidden="true">
+      <span id="heroCoords">LIGHT ANGLE · 090° / 45°</span>
+      <span>·</span>
+      <span>SCROLL TO SELECT A PROJECT PANEL</span>
     </div>
   </section>
 
-  <!-- ===== DEEPBOOK-INSPIRED 4-COLUMN KPI MATRIX ===== -->
-  <section class="kpi-matrix" id="kpiMatrix" aria-label="포트폴리오 요약 지표">
-    <div class="kpi-tile kpi-tile--accent">
-      <span class="kpi-tile__label">INDEXED WORKS</span>
-      <div class="kpi-tile__val" data-scramble="08 FILMS">08 FILMS</div>
-      <span class="kpi-tile__sub">3D COLLAB · EDIT · AI CINEMA · SHORTS</span>
-    </div>
-    <div class="kpi-tile">
-      <span class="kpi-tile__label">CONTACT SHEET FRAMES</span>
-      <div class="kpi-tile__val holo-text" data-scramble="410+ CUTS">410+ CUTS</div>
-      <span class="kpi-tile__sub">INSTANT VISUAL SCAN WITHOUT PLAYBACK</span>
-    </div>
-    <div class="kpi-tile">
-      <span class="kpi-tile__label">CORE PIPELINE</span>
-      <div class="kpi-tile__val" data-scramble="3D + AI">3D + AI</div>
-      <span class="kpi-tile__sub">BLENDER · PREMIERE · AE · SUNO · ELEVENLABS</span>
-    </div>
-    <div class="kpi-tile kpi-tile--light">
-      <span class="kpi-tile__label">FLAGSHIP CASE</span>
-      <div class="kpi-tile__val" data-scramble="52 SHOTS">52 SHOTS</div>
-      <span class="kpi-tile__sub">REVUELTO × RICHARD MILLE PRODUCTION REPORT</span>
-    </div>
-  </section>
-
-  <!-- ===== SECTION 01: FLAGSHIP CASE STUDY ===== -->
-  <section class="section" id="featured">
-    <div class="section__head">
-      <div>
-        <div class="section__kicker">
-          <span class="pip"></span>
-          <span>SECTION 01 // FEATURED PRODUCTION CASE STUDY</span>
+  <!-- ===== SECTION 1: 8-WORK PANEL SELECTOR ===== -->
+  <section class="selector-section" id="works">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <div class="sec-head__kicker">01 // SELECT A PROJECT PANEL</div>
+          <h2 class="sec-head__title">작품별 <span class="holo-pearl">개별 선택 패널</span></h2>
         </div>
-        <h2 class="section__title">속도와 시간 — <span class="holo-text">REVUELTO × RM</span></h2>
-      </div>
-      <p class="section__note">
-        24프레임 HD 컨택트 시트, 원본 렌더 vs 컬러 그레이딩 비교 슬라이더,
-        3D 분해 구조와 사운드 설계까지 한 화면에서 바로 확인할 수 있습니다.
-      </p>
-    </div>
-    <div id="featuredMount"></div>
-  </section>
-
-  <!-- ===== SECTION 02: FULL VIDEO CONTACT SHEET ARCHIVE ===== -->
-  <section class="section" id="archive">
-    <div class="section__head">
-      <div>
-        <div class="section__kicker">
-          <span class="pip"></span>
-          <span>SECTION 02 // COMPLETE FRAME CONTACT SHEETS</span>
-        </div>
-        <h2 class="section__title">ALL WORKS — <span class="holo-text">AT A GLANCE</span></h2>
-      </div>
-      <p class="section__note">
-        각 프로젝트의 실제 타임라인 프레임을 시간순으로 나열했습니다.
-        <strong>DEEP</strong> 버튼으로 더 촘촘한 전수 프레임을 펼치거나, 임의의 컷을 클릭해 확대 및 해당 지점부터 바로 재생할 수 있습니다.
-      </p>
-    </div>
-
-    <div class="filter-bar">
-      <div class="filter-pills" role="group" aria-label="카테고리 필터">
-        <button class="filter-btn active" data-filter="all">ALL [08]</button>
-        <button class="filter-btn" data-filter="brand">3D &amp; BRAND [01]</button>
-        <button class="filter-btn" data-filter="edit">EDIT &amp; SHOWREEL [02]</button>
-        <button class="filter-btn" data-filter="cinema">AI CINEMA [02]</button>
-        <button class="filter-btn" data-filter="shorts">VERTICAL AI SHORTS [03]</button>
-      </div>
-      <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim);letter-spacing:0.08em;">
-        CLICK FRAME → LIGHTBOX &amp; TIMESTAMP PLAY
-      </span>
-    </div>
-
-    <div class="archive-stack" id="archiveStack"></div>
-  </section>
-
-  <!-- ===== FOOTER ===== -->
-  <footer class="site-footer" id="contact">
-    <div class="footer-grid">
-      <div class="footer-col">
-        <h4>// CREATOR &amp; STUDIO</h4>
-        <p>
-          <strong style="color:var(--text)">조은정 (CHO EUNJEONG)</strong> · Root&amp;Branch Studio<br>
-          AI 필름 디렉팅, Blender 3D 콘셉트 비주얼라이제이션, Premiere Pro · After Effects 기반 영상 편집 및 AI 사운드 디자인까지 기획부터 최종 마스터링까지 직접 제작합니다.
+        <p class="sec-head__sub">
+          보고 싶은 작품 패널을 선택하면 아래 전용 스테이지에 프레임 컨택트 시트와 <strong>제작 이야기 · 상세 보기</strong>가 여유롭게 펼쳐집니다.
         </p>
       </div>
-      <div class="footer-col">
-        <h4>// DIRECT INDEX</h4>
-        <ul class="footer-links">
-          <li><a href="#featured">01 · 속도와 시간 (Revuelto × Richard Mille)</a></li>
-          <li><a href="#work-NWP5YM1wQW0">02 · 윤이나 프로 스크린골프 특집 요약</a></li>
-          <li><a href="#work-LwPPXpp5sC4">03 · Adobe Premiere Pro 쇼릴</a></li>
-          <li><a href="#work-JVCssROpEhI">04 · Clytemnestra — The Last Mortal</a></li>
-          <li><a href="#work-SKzYdRVBA5o">05 · Sightless Perseus</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>// VERTICAL SHORTS &amp; TOOLS</h4>
-        <ul class="footer-links">
-          <li><a href="#work-tUjcDvCs538">06 · 의료인 학습용 서비스 홍보 쇼릴</a></li>
-          <li><a href="#work-b_fsSg9yWFg">07 · 세로형 AI 광고영상 쇼릴 01</a></li>
-          <li><a href="#work-R-GVuRjFY6A">08 · 세로형 AI 광고영상 쇼릴 02</a></li>
-          <li style="color:var(--text-mute);margin-top:8px;">BLENDER · PREMIERE · AE · SUNO · ELEVENLABS</li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-wordmark holo-text" aria-hidden="true">ROOT&amp;BRANCH</div>
-  </footer>
 
-  <!-- ===== PERSISTENT BOTTOM DOCK ===== -->
-  <nav class="bottom-dock" aria-label="하단 고정 내비게이션">
-    <div class="dock-nav">
-      <a class="dock-item active" href="#hero" data-sec="hero">INDEX <span>+</span></a>
-      <a class="dock-item" href="#featured" data-sec="featured">CASE 01 <span>+</span></a>
-      <a class="dock-item" href="#archive" data-sec="archive">SHEETS <span>+</span></a>
-      <a class="dock-item" href="#contact" data-sec="contact">INFO <span>+</span></a>
-    </div>
-    <div class="dock-right">
-      <div class="dock-clock">
-        <span class="live-dot" style="background:var(--holo-cyan);box-shadow:0 0 8px var(--holo-cyan)"></span>
-        <span id="kstClock">KST 00:00:00</span>
+      <div class="filter-row" role="group" aria-label="작품 카테고리 필터">
+        <button class="cat-pill active" data-filter="all">전체 보기 (08)</button>
+        <button class="cat-pill" data-filter="brand">3D · 브랜드 필름 (01)</button>
+        <button class="cat-pill" data-filter="cinema">AI 시네마 본편 (02)</button>
+        <button class="cat-pill" data-filter="edit">편집 · 쇼릴 (02)</button>
+        <button class="cat-pill" data-filter="shorts">세로형 AI 쇼릴 (03)</button>
       </div>
-      <button class="dock-cta" data-play-yt="LwPPXpp5sC4" data-play-title="Premiere Pro Showreel" data-play-url="https://youtu.be/LwPPXpp5sC4">
-        PLAY SHOWREEL <span>▶</span>
-      </button>
+
+      <div class="panel-grid" id="panelGrid"></div>
     </div>
-  </nav>
+  </section>
 
-  <!-- ===== TACTICAL HOLOGRAPHIC LIGHTBOX ===== -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="프레임 상세 보기">
-    <div class="lb-shell">
-      <span class="lb-corner lb-corner--tl"></span>
-      <span class="lb-corner lb-corner--tr"></span>
-      <span class="lb-corner lb-corner--bl"></span>
-      <span class="lb-corner lb-corner--br"></span>
+  <!-- ===== SECTION 2: DEDICATED ACTIVE WORK STAGE ===== -->
+  <section class="stage-section" id="workStage" aria-live="polite">
+    <div class="container" id="stageMount"></div>
+  </section>
 
-      <div class="lb-head">
-        <span class="lb-head__title" id="lbTitle">FRAME INSPECTOR</span>
-        <div class="lb-head__controls">
-          <button class="lb-btn lb-btn--accent" id="lbPlayBtn">▶ PLAY VIDEO</button>
-          <a class="lb-btn" id="lbExtLink" href="#" target="_blank" rel="noopener noreferrer">YOUTUBE ↗</a>
-          <button class="lb-btn" id="lbClose">CLOSE [ESC]</button>
+  <!-- ===== SPACIOUS FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <h3 class="holo-pearl">ROOT &amp; BRANCH STUDIO</h3>
+          <p>
+            기획 · 3D 비주얼 · AI 필름 디렉팅 · 영상 편집 · 사운드 디자인.<br>
+            외주 및 프로젝트 협업 문의는 이메일 또는 SNS로 편하게 연락해 주세요.
+          </p>
+        </div>
+        <div class="sns-bar">
+          <a class="sns-pill" href="https://notefolio.net/yeeyaho" target="_blank" rel="noopener noreferrer">Notefolio ↗</a>
+          <a class="sns-pill" href="https://youtube.com/@root.n.branch_studio?si=KQcGMIaY5yUY9JH3" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+          <a class="sns-pill" href="https://www.instagram.com/root.n.branch_studio" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+          <a class="sns-pill" href="https://www.threads.com/@root.n.branch_studio" target="_blank" rel="noopener noreferrer">Threads ↗</a>
+          <button class="sns-pill sns-pill--email" data-copy-email="rootnbranchstudio@gmail.com">rootnbranchstudio@gmail.com</button>
         </div>
       </div>
+      <div class="footer-bottom">
+        <span>© 2026 CHO EUNJEONG · ROOT &amp; BRANCH STUDIO</span>
+        <span>FRAME CONTACT SHEET PORTFOLIO</span>
+      </div>
+    </div>
+  </footer>
 
+  <!-- ===== LIGHTBOX ===== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="프레임 상세 보기">
+    <div class="lb-shell">
+      <div class="lb-head">
+        <span class="lb-head__title" id="lbTitle">프레임 보기</span>
+        <div class="lb-head__controls">
+          <button class="lb-btn lb-btn--pearl" id="lbPlayBtn">▶ 영상 재생</button>
+          <a class="lb-btn" id="lbExtLink" href="#" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+          <button class="lb-btn" id="lbClose">닫기 [ESC]</button>
+        </div>
+      </div>
       <div class="lb-stage">
         <button class="lb-nav lb-nav--prev" id="lbPrev" aria-label="이전 프레임">←</button>
         <div id="lbStage"></div>
         <button class="lb-nav lb-nav--next" id="lbNext" aria-label="다음 프레임">→</button>
       </div>
-
       <div class="lb-foot">
         <span id="lbCap"></span>
         <span id="lbCount"></span>
@@ -252,6 +154,8 @@
       <div class="lb-strip" id="lbStrip"></div>
     </div>
   </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
   <script src="app.js"></script>
