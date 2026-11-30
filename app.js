@@ -47,7 +47,8 @@
   }
 
   /* ========================================================================
-     2. LIQUID-PEARL & DICHROIC GLASS HOLOGRAPHIC HERO CANVAS (NO HARSH RGB)
+     2. 3D GEOMETRIC HOLOGRAPHIC HERO CANVAS
+        v1 Geometric Sculpture × Notefolio Silver / Mint / Sky / Pink-Lilac Palette
      ======================================================================== */
   function initPearlHoloCanvas() {
     const canvas = document.getElementById('holoCanvas');
@@ -72,7 +73,7 @@
       tx = e.clientX / Math.max(1, window.innerWidth);
       ty = e.clientY / Math.max(1, window.innerHeight);
       if (coordEl) {
-        coordEl.textContent = `LIGHT ANGLE · ${String(Math.round(tx * 180)).padStart(3, '0')}° / ${String(Math.round(ty * 90)).padStart(2, '0')}°`;
+        coordEl.textContent = `PRISM ANGLE · ${String(Math.round(tx * 180)).padStart(3, '0')}° / ${String(Math.round(ty * 90)).padStart(2, '0')}°`;
       }
     }, { passive: true });
 
@@ -80,131 +81,241 @@
       scrollFactor = Math.min(1.5, window.scrollY / Math.max(1, window.innerHeight));
     }, { passive: true });
 
+    // Golden ratio icosahedron vertices & edges (from v1 geometric structure)
+    const phi = (1 + Math.sqrt(5)) / 2;
+    const rawVerts = [
+      [-1,  phi, 0], [ 1,  phi, 0], [-1, -phi, 0], [ 1, -phi, 0],
+      [0, -1,  phi], [0,  1,  phi], [0, -1, -phi], [0,  1, -phi],
+      [ phi, 0, -1], [ phi, 0,  1], [-phi, 0, -1], [-phi, 0,  1]
+    ].map(([x, y, z]) => {
+      const l = Math.hypot(x, y, z);
+      return [x / l, y / l, z / l];
+    });
+
+    const edges = [];
+    for (let i = 0; i < rawVerts.length; i++) {
+      for (let j = i + 1; j < rawVerts.length; j++) {
+        const d = Math.hypot(
+          rawVerts[i][0] - rawVerts[j][0],
+          rawVerts[i][1] - rawVerts[j][1],
+          rawVerts[i][2] - rawVerts[j][2]
+        );
+        if (d < 1.12) edges.push([i, j]);
+      }
+    }
+
+    // Inner octahedron prism core
+    const octVerts = [
+      [0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]
+    ];
+    const octEdges = [
+      [0, 2], [0, 3], [0, 4], [0, 5],
+      [1, 2], [1, 3], [1, 4], [1, 5],
+      [2, 4], [4, 3], [3, 5], [5, 2]
+    ];
+
+    function rot3D([x, y, z], ax, ay, az) {
+      let x1 = x * Math.cos(ay) + z * Math.sin(ay);
+      let z1 = -x * Math.sin(ay) + z * Math.cos(ay);
+      let y2 = y * Math.cos(ax) - z1 * Math.sin(ax);
+      let z2 = y * Math.sin(ax) + z1 * Math.cos(ax);
+      let x3 = x1 * Math.cos(az) - y2 * Math.sin(az);
+      let y3 = x1 * Math.sin(az) + y2 * Math.cos(az);
+      return [x3, y3, z2];
+    }
+
+    function proj([x, y, z], cx, cy, scale) {
+      const fov = 3.2;
+      const p = fov / (fov + z);
+      return [cx + x * scale * p, cy + y * scale * p, z, p];
+    }
+
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let t = 0;
 
-    // Soft silver micro-particle field
-    const stars = Array.from({ length: 64 }, (_, i) => ({
-      x: ((i * 73) % 100) / 100,
-      y: ((i * 41) % 100) / 100,
-      r: 0.7 + (i % 3) * 0.45,
-      p: i * 0.6
-    }));
-
-    function drawOrganicRibbon(cx, cy, rx, ry, rot, phase, strokeStyle, lineWidth) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(rot);
-      ctx.beginPath();
-      const steps = 120;
-      for (let i = 0; i <= steps; i++) {
-        const a = (i / steps) * Math.PI * 2;
-        const wobble = 1 + Math.sin(a * 3 + phase) * 0.065 + Math.cos(a * 2 - phase * 0.7) * 0.045;
-        const x = Math.cos(a) * rx * wobble;
-        const y = Math.sin(a) * ry * wobble;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.strokeStyle = strokeStyle;
-      ctx.lineWidth = lineWidth;
-      ctx.stroke();
-      ctx.restore();
-    }
-
     function frame() {
-      t += reduced ? 0.001 : 0.0055;
-      mx += (tx - mx) * 0.045;
-      my += (ty - my) * 0.045;
+      t += reduced ? 0.001 : 0.007;
+      mx += (tx - mx) * 0.065;
+      my += (ty - my) * 0.065;
 
       ctx.clearRect(0, 0, W, H);
 
-      const cx = W * 0.5 + (mx - 0.5) * 56;
-      const cy = H * 0.48 + (my - 0.5) * 38;
-      const R = Math.min(W, H) * 0.34;
+      const cx = W * 0.5 + (mx - 0.5) * 48;
+      const cy = H * 0.48 + (my - 0.5) * 34;
+      const baseR = Math.min(W, H) * 0.28;
 
-      // 1) Whisper-quiet pearlescent ambient aura (liquid silver + ice + opal, low saturation)
-      const g1 = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.2, R * 0.05, cx, cy, R * 1.65);
-      g1.addColorStop(0, 'rgba(218, 232, 246, 0.13)');
-      g1.addColorStop(0.32, 'rgba(213, 206, 236, 0.08)');
-      g1.addColorStop(0.62, 'rgba(198, 227, 215, 0.045)');
-      g1.addColorStop(1, 'rgba(5, 5, 7, 0)');
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, W, H);
-
-      // 2) Subtle cursor specular light reflection
-      const lx = mx * W, ly = my * H;
-      const gCursor = ctx.createRadialGradient(lx, ly, 0, lx, ly, Math.min(W, H) * 0.36);
-      gCursor.addColorStop(0, 'rgba(236, 242, 250, 0.065)');
-      gCursor.addColorStop(0.5, 'rgba(215, 208, 236, 0.025)');
-      gCursor.addColorStop(1, 'rgba(5, 5, 7, 0)');
-      ctx.fillStyle = gCursor;
-      ctx.fillRect(0, 0, W, H);
-
-      // 3) Subtle silver floating dust
-      stars.forEach(s => {
-        const sx = s.x * W + (mx - 0.5) * 18;
-        const sy = s.y * H + (my - 0.5) * 14;
-        const a = 0.12 + Math.sin(t * 2 + s.p) * 0.08;
-        ctx.fillStyle = `rgba(224, 232, 244, ${a})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // 4) Central organic translucent holographic silhouette sphere (smooth frosted glass + fine silk lines)
-      const silR = R * 0.72;
+      // 1) Concentric radial calibration tick arcs (Silver base + soft Mint / Sky / Pink-Lilac pulse)
       ctx.save();
+      ctx.translate(W * 0.5, H * 0.5);
+      for (let ring = 1; ring <= 4; ring++) {
+        const rad = baseR * (0.88 + ring * 0.42);
+        const ticks = 54 + ring * 18;
+        for (let i = 0; i < ticks; i++) {
+          const ang = (i / ticks) * Math.PI * 2 + t * (ring % 2 === 0 ? 0.05 : -0.035);
+          const x1 = Math.cos(ang) * rad;
+          const y1 = Math.sin(ang) * rad;
+          const len = i % 6 === 0 ? 9 : 4;
+          const x2 = Math.cos(ang) * (rad + len);
+          const y2 = Math.sin(ang) * (rad + len);
+          const pulse = Math.sin(ang * 3 - t * 1.9 + ring * 1.1);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          if (pulse > 0.84) {
+            if (ring === 1 || ring === 3) ctx.strokeStyle = 'rgba(167, 240, 196, 0.58)'; // soft mint
+            else if (ring === 2) ctx.strokeStyle = 'rgba(166, 221, 248, 0.56)';          // soft sky
+            else ctx.strokeStyle = 'rgba(223, 178, 242, 0.56)';                           // soft pink-lilac
+            ctx.lineWidth = 1.35;
+          } else {
+            ctx.strokeStyle = 'rgba(232, 238, 245, 0.1)';
+            ctx.lineWidth = 1;
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // 2) Dotted topographic wave floor (Silver dust + subtle Mint / Sky / Lilac cursor glow)
+      const cols = Math.max(24, Math.floor(W / 38));
+      const rows = 13;
+      for (let r = 0; r < rows; r++) {
+        const v = r / (rows - 1);
+        const pyBase = H * (0.58 + v * 0.44);
+        const spread = 0.55 + v * 0.95;
+        for (let c = 0; c < cols; c++) {
+          const u = (c / (cols - 1)) - 0.5;
+          const px = W * 0.5 + u * W * spread + (mx - 0.5) * 28 * v;
+          const wave = Math.sin(u * 8.5 + t * 1.2) * Math.cos(v * 5.5 - t * 0.8) * 15 * v;
+          const py = pyBase + wave;
+          const dist = Math.hypot(px - mx * W, py - my * H);
+          const glow = Math.max(0, 1 - dist / 240);
+          const alpha = 0.11 + v * 0.18 + glow * 0.46;
+          const pick = (c + r) % 9;
+          if (glow > 0.35) {
+            ctx.fillStyle = `rgba(167, 240, 196, ${alpha})`; // mint near cursor
+          } else if (glow > 0.15) {
+            ctx.fillStyle = `rgba(166, 221, 248, ${alpha})`; // sky halo
+          } else if (pick === 0) {
+            ctx.fillStyle = `rgba(223, 178, 242, ${alpha * 0.85})`; // soft pink-lilac speckle
+          } else if (pick === 4) {
+            ctx.fillStyle = `rgba(167, 240, 196, ${alpha * 0.7})`;  // soft mint speckle
+          } else {
+            ctx.fillStyle = `rgba(232, 238, 245, ${alpha * 0.5})`;  // silver
+          }
+          ctx.fillRect(px, py, 1.7 + glow * 1.3, 1.7 + glow * 1.3);
+        }
+      }
+
+      // 3) Soft Notefolio-toned Holographic Glass Aura behind the 3D Sculpture
+      const halo = ctx.createRadialGradient(cx + baseR * 0.18, cy - baseR * 0.12, baseR * 0.06, cx, cy, baseR * 1.48);
+      halo.addColorStop(0, 'rgba(167, 240, 196, 0.16)');   // soft mint core
+      halo.addColorStop(0.32, 'rgba(166, 221, 248, 0.10)'); // soft sky
+      halo.addColorStop(0.62, 'rgba(223, 178, 242, 0.08)'); // soft pink-lavender
+      halo.addColorStop(1, 'rgba(7, 9, 9, 0)');
+      ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(cx, cy, silR, 0, Math.PI * 2);
-      const silGrad = ctx.createLinearGradient(cx - silR, cy - silR, cx + silR, cy + silR);
-      silGrad.addColorStop(0, 'rgba(232, 240, 249, 0.075)');
-      silGrad.addColorStop(0.45, 'rgba(213, 206, 236, 0.045)');
-      silGrad.addColorStop(0.8, 'rgba(198, 227, 215, 0.055)');
-      silGrad.addColorStop(1, 'rgba(5, 5, 7, 0.01)');
-      ctx.fillStyle = silGrad;
+      ctx.arc(cx, cy, baseR * 1.48, 0, Math.PI * 2);
       ctx.fill();
 
-      // Delicate pearl-silver horizontal silk silhouette lines inside orb
-      ctx.clip();
-      for (let sy = -silR; sy <= silR; sy += 7) {
-        const wave = Math.sin(sy * 0.035 + t * 1.6 + mx * 2) * 10;
-        const fade = Math.sin(((sy + silR) / (silR * 2)) * Math.PI);
-        ctx.strokeStyle = `rgba(226, 234, 246, ${fade * 0.08})`;
+      // 4) Horizontal Halftone Silhouette Disk (Soft Mint × Pink-Lilac iridescent sheen)
+      ctx.save();
+      const silR = baseR * 0.62;
+      for (let sy = -silR; sy <= silR; sy += 5.5) {
+        const halfW = Math.sqrt(Math.max(0, silR * silR - sy * sy));
+        const shift = Math.sin(sy * 0.055 + t * 2.0) * 4.5;
+        const norm = (sy + silR) / (silR * 2);
+        const fade = Math.sin(norm * Math.PI);
+
+        ctx.strokeStyle = `rgba(167, 240, 196, ${0.035 + fade * 0.085})`; // mint sheen
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(cx - silR, cy + sy + wave * 0.25);
-        ctx.quadraticCurveTo(cx + wave, cy + sy - wave * 0.25, cx + silR, cy + sy + wave * 0.25);
+        ctx.moveTo(cx - halfW + shift - 2.5, cy + sy);
+        ctx.lineTo(cx + halfW + shift - 2.5, cy + sy);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(223, 178, 242, ${0.03 + fade * 0.075})`; // pink-lilac sheen
+        ctx.beginPath();
+        ctx.moveTo(cx - halfW - shift + 2.5, cy + sy);
+        ctx.lineTo(cx + halfW - shift + 2.5, cy + sy);
         ctx.stroke();
       }
       ctx.restore();
 
-      // 5) Nested Dichroic Liquid-Chrome Contour Ribbons (smooth, modern, interactive)
-      const ribbonCount = 5;
-      for (let i = 0; i < ribbonCount; i++) {
-        const frac = i / (ribbonCount - 1);
-        const rx = R * (0.72 + frac * 0.56);
-        const ry = R * (0.36 + (1 - frac) * 0.34);
-        const rot = t * (i % 2 === 0 ? 0.24 : -0.18) + (mx - 0.5) * (0.45 + frac * 0.4) + scrollFactor * 0.5 + i * 0.52;
-        const grad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-        grad.addColorStop(0, `rgba(238, 243, 250, ${0.32 - frac * 0.14})`);
-        grad.addColorStop(0.32, `rgba(199, 221, 240, ${0.26 - frac * 0.1})`);
-        grad.addColorStop(0.62, `rgba(216, 208, 238, ${0.28 - frac * 0.12})`);
-        grad.addColorStop(0.85, `rgba(197, 226, 215, ${0.24 - frac * 0.1})`);
-        grad.addColorStop(1, `rgba(234, 224, 232, ${0.14})`);
-        drawOrganicRibbon(cx, cy, rx, ry, rot, t * 1.4 + i * 1.2, grad, 1.35 - frac * 0.12);
-      }
+      // 5) Interactive 3D Holographic Icosahedron (Silver + Mint/Sky/Pink-Lilac refraction)
+      const ax = (my - 0.5) * 1.35 + t * 0.36 + scrollFactor * 0.85;
+      const ay = (mx - 0.5) * 1.85 + t * 0.52 + scrollFactor * 1.3;
+      const az = t * 0.16;
 
-      // 6) Precision silver hairline calibration arc around the sculpture
+      const projected = rawVerts.map(v => proj(rot3D(v, ax, ay, az), cx, cy, baseR));
+
+      // Subtle holographic foil gradient across the 3D wireframe
+      const wireGrad = ctx.createLinearGradient(cx - baseR, cy - baseR, cx + baseR, cy + baseR);
+      wireGrad.addColorStop(0, 'rgba(236, 239, 244, 0.78)');   // silver
+      wireGrad.addColorStop(0.35, 'rgba(167, 240, 196, 0.76)'); // soft mint
+      wireGrad.addColorStop(0.68, 'rgba(166, 221, 248, 0.76)'); // soft sky
+      wireGrad.addColorStop(1, 'rgba(223, 178, 242, 0.78)');    // soft pink-lavender
+
+      const layers = [
+        { ox: -2.6, oy: 0.6, stroke: 'rgba(223, 178, 242, 0.34)', w: 1.0 }, // soft pink-lilac refraction
+        { ox: 2.6, oy: -0.6, stroke: 'rgba(167, 240, 196, 0.38)', w: 1.0 }, // soft mint refraction
+        { ox: 0, oy: 0, stroke: wireGrad, w: 1.3 }                          // main iridescent silver wire
+      ];
+
+      layers.forEach(ch => {
+        ctx.strokeStyle = ch.stroke;
+        ctx.lineWidth = ch.w;
+        ctx.beginPath();
+        for (let i = 0; i < edges.length; i++) {
+          const [a, b] = edges[i];
+          const pa = projected[a], pb = projected[b];
+          ctx.moveTo(pa[0] + ch.ox, pa[1] + ch.oy);
+          ctx.lineTo(pb[0] + ch.ox, pb[1] + ch.oy);
+        }
+        ctx.stroke();
+      });
+
+      // Vertex registration pips (Silver & Soft Mint)
+      projected.forEach(([px, py, pz], idx) => {
+        const s = pz < 0 ? 3.8 : 2.2;
+        if (pz < 0) {
+          ctx.fillStyle = idx % 3 === 0 ? '#A7F0C4' : (idx % 3 === 1 ? '#ECEFF4' : '#DFB2F2');
+        } else {
+          ctx.fillStyle = 'rgba(232, 238, 245, 0.38)';
+        }
+        ctx.fillRect(px - s / 2, py - s / 2, s, s);
+      });
+
+      // 6) Inner counter-rotating Octahedron Prism Core (Soft Sky-Mint glow)
+      const innerProj = octVerts.map(v => proj(rot3D(v, -ax * 1.28, -ay * 1.12, az * 1.8), cx, cy, baseR * 0.48));
+      const coreGrad = ctx.createLinearGradient(cx - baseR * 0.5, cy - baseR * 0.5, cx + baseR * 0.5, cy + baseR * 0.5);
+      coreGrad.addColorStop(0, 'rgba(167, 240, 196, 0.72)');
+      coreGrad.addColorStop(0.5, 'rgba(236, 239, 244, 0.65)');
+      coreGrad.addColorStop(1, 'rgba(166, 221, 248, 0.72)');
+      ctx.strokeStyle = coreGrad;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      octEdges.forEach(([a, b]) => {
+        ctx.moveTo(innerProj[a][0], innerProj[a][1]);
+        ctx.lineTo(innerProj[b][0], innerProj[b][1]);
+      });
+      ctx.stroke();
+
+      // 7) Tilted Holographic Orbital Ring (Notefolio Glass Ribbon Colors: Silver → Mint → Sky → Pink-Lilac)
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(-t * 0.1 + (my - 0.5) * 0.25);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-      ctx.setLineDash([2, 10]);
-      ctx.lineWidth = 1;
+      ctx.rotate(t * 0.18 + (mx - 0.5) * 0.48);
+      ctx.scale(1, 0.34 + (my - 0.5) * 0.2);
+      const ringGrad = ctx.createLinearGradient(-baseR * 1.28, 0, baseR * 1.28, 0);
+      ringGrad.addColorStop(0, 'rgba(236, 239, 244, 0.12)');
+      ringGrad.addColorStop(0.28, 'rgba(167, 240, 196, 0.72)');
+      ringGrad.addColorStop(0.56, 'rgba(166, 221, 248, 0.68)');
+      ringGrad.addColorStop(0.82, 'rgba(223, 178, 242, 0.72)');
+      ringGrad.addColorStop(1, 'rgba(236, 239, 244, 0.14)');
+      ctx.strokeStyle = ringGrad;
+      ctx.lineWidth = 1.65;
       ctx.beginPath();
-      ctx.arc(0, 0, R * 1.18, 0, Math.PI * 2);
+      ctx.arc(0, 0, baseR * 1.28, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.setLineDash([]);
       ctx.restore();
 
       requestAnimationFrame(frame);

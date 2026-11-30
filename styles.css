@@ -5,40 +5,48 @@
    ========================================================================== */
 
 :root {
-  --bg: #050507;
-  --bg-surface: #0B0C10;
-  --bg-glass: rgba(15, 17, 23, 0.72);
-  --bg-glass-hover: rgba(24, 27, 36, 0.84);
+  --bg: #070909;
+  --bg-surface: #0D1011;
+  --bg-glass: rgba(14, 17, 19, 0.76);
+  --bg-glass-hover: rgba(22, 26, 29, 0.88);
 
-  --line: rgba(255, 255, 255, 0.085);
-  --line-hover: rgba(226, 234, 248, 0.28);
-  --line-faint: rgba(255, 255, 255, 0.045);
+  --line: rgba(232, 240, 245, 0.09);
+  --line-hover: rgba(167, 240, 196, 0.34);
+  --line-faint: rgba(232, 240, 245, 0.045);
 
-  --text: #F3F4F8;
-  --text-soft: #C5CBD8;
-  --text-dim: #8A92A3;
-  --text-mute: #586070;
+  --text: #F2F5F7;
+  --text-soft: #C7D0D8;
+  --text-dim: #8D98A4;
+  --text-mute: #5A646E;
 
-  /* True Desaturated Pearlescent Hologram (Liquid Silver / Opal / Dichroic Glass — NO harsh RGB!) */
-  --pearl-white: #F0F3F8;
-  --pearl-ice: #CEDEEF;
-  --pearl-opal: #D5CEEC;
-  --pearl-mint: #C6E3D7;
-  --pearl-rose: #E5D2DC;
+  /* Notefolio Banner-Matched Hologram Palette: Silver · Soft Mint · Soft Sky · Soft Pink-Lavender */
+  --holo-silver: #ECEFF4;
+  --holo-mint: #A7F0C4;
+  --holo-sky: #A6DDF8;
+  --holo-lilac: #DFB2F2;
+  --holo-rose: #E9C4E8;
+
+  /* Legacy alias variables mapped to the new cohesive Notefolio hologram palette */
+  --pearl-white: var(--holo-silver);
+  --pearl-ice: var(--holo-sky);
+  --pearl-opal: var(--holo-lilac);
+  --pearl-mint: var(--holo-mint);
+  --pearl-rose: var(--holo-rose);
+
   --holo-foil: linear-gradient(
-    118deg,
-    #EEF2F7 0%,
-    #C7DDF0 24%,
-    #D8D0EE 48%,
-    #C5E2D7 74%,
-    #EAE0E8 100%
+    115deg,
+    #EDF1F6 0%,
+    #A7F0C4 28%,
+    #A6DDF8 56%,
+    #DFB2F2 82%,
+    #E9C4E8 100%
   );
   --holo-rim: linear-gradient(
     135deg,
-    rgba(232, 240, 250, 0.42),
-    rgba(198, 227, 215, 0.22) 35%,
-    rgba(213, 206, 236, 0.34) 68%,
-    rgba(255, 255, 255, 0.08) 100%
+    rgba(236, 239, 244, 0.48) 0%,
+    rgba(167, 240, 196, 0.38) 34%,
+    rgba(166, 221, 248, 0.34) 64%,
+    rgba(223, 178, 242, 0.42) 100%
   );
 
   --font-disp: 'Space Grotesk', 'Pretendard', sans-serif;
@@ -58,7 +66,11 @@
 html { scroll-behavior: smooth; background: var(--bg); color: var(--text); }
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
   color: var(--text);
   font-family: var(--font-body);
   font-size: 15.5px;
@@ -320,15 +332,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   box-shadow: 0 16px 40px rgba(206, 222, 239, 0.28);
 }
 .pill-btn--mint {
-  background: linear-gradient(120deg, #C9E8D9 0%, #D9E6F2 55%, #DFD8F0 100%);
+  background: linear-gradient(118deg, #B4F1CB 0%, #B4E2F8 52%, #E3BEF3 100%);
   background-size: 200% auto;
-  color: #080A0D;
-  box-shadow: 0 8px 28px rgba(198, 227, 215, 0.16);
+  color: #070909;
+  box-shadow: 0 8px 28px rgba(167, 240, 196, 0.18);
 }
 .pill-btn--mint:hover {
   background-position: right center;
   transform: translateY(-2px);
-  box-shadow: 0 14px 36px rgba(198, 227, 215, 0.28);
+  box-shadow: 0 14px 36px rgba(223, 178, 242, 0.26);
 }
 .pill-btn--glass {
   background: rgba(255, 255, 255, 0.04);
