@@ -58,52 +58,97 @@
         각 작품을 <strong>개별 패널과 인터랙티브 프레임 컨택트 시트</strong>로 정리했습니다.
       </p>
       <div class="hero__cta-row">
-        <a class="pill-btn pill-btn--pearl" href="#works">
-          <span>포트폴리오 패널 둘러보기</span>
+        <button class="pill-btn pill-btn--pearl" data-switch-mode="video" data-scroll-to="portfolioTabs">
+          <span>영상 포트폴리오</span>
           <span class="mono-sub">08 WORKS ↓</span>
-        </a>
+        </button>
+        <button class="pill-btn pill-btn--mint" data-switch-mode="poster" data-scroll-to="portfolioTabs">
+          <span>포스터 디자인</span>
+          <span class="mono-sub">02 WORKS ↓</span>
+        </button>
         <button class="pill-btn pill-btn--glass" data-play-yt="LwPPXpp5sC4" data-play-title="Adobe Premiere Pro 쇼릴" data-play-url="https://youtu.be/LwPPXpp5sC4">
-          <span>프리미어 쇼릴 바로 보기 ▶</span>
+          <span>프리미어 쇼릴 재생 ▶</span>
         </button>
       </div>
     </div>
 
     <div class="hero__whisper" aria-hidden="true">
-      <span id="heroCoords">LIGHT ANGLE · 090° / 45°</span>
+      <span id="heroCoords">PRISM ANGLE · 090° / 45°</span>
       <span>·</span>
-      <span>SCROLL TO SELECT A PROJECT PANEL</span>
+      <span>SCROLL TO EXPLORE VIDEO &amp; POSTER ARCHIVES</span>
     </div>
   </section>
 
-  <!-- ===== SECTION 1: 8-WORK PANEL SELECTOR ===== -->
-  <section class="selector-section" id="works">
-    <div class="container">
-      <div class="sec-head">
-        <div>
-          <div class="sec-head__kicker">01 // SELECT A PROJECT PANEL</div>
-          <h2 class="sec-head__title">작품별 <span class="holo-pearl">개별 선택 패널</span></h2>
+  <!-- ===== TOP-LEVEL PORTFOLIO MODE TABS (VIDEO vs POSTER DESIGN) ===== -->
+  <div class="mode-switch-wrap" id="portfolioTabs">
+    <div class="mode-switch" role="tablist" aria-label="포트폴리오 영역 전환">
+      <button class="mode-tab active" data-switch-mode="video" role="tab" aria-selected="true">
+        <span>영상 포트폴리오</span>
+        <small>VIDEO · 08</small>
+      </button>
+      <button class="mode-tab" data-switch-mode="poster" role="tab" aria-selected="false">
+        <span>포스터 디자인</span>
+        <small>POSTER · 02</small>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== VIEW A: VIDEO PORTFOLIO (8-WORK PANELS + CONTACT SHEET STAGE) ===== -->
+  <div class="portfolio-view active" id="viewVideo">
+    <section class="selector-section" id="works">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-head__kicker">01 // VIDEO ARCHIVE · SELECT A PROJECT PANEL</div>
+            <h2 class="sec-head__title">작품별 <span class="holo-pearl">개별 선택 패널</span></h2>
+          </div>
+          <p class="sec-head__sub">
+            보고 싶은 작품 패널을 선택하면 아래 전용 스테이지에 프레임 컨택트 시트와 <strong>제작 이야기 · 상세 보기</strong>가 여유롭게 펼쳐집니다.
+          </p>
         </div>
-        <p class="sec-head__sub">
-          보고 싶은 작품 패널을 선택하면 아래 전용 스테이지에 프레임 컨택트 시트와 <strong>제작 이야기 · 상세 보기</strong>가 여유롭게 펼쳐집니다.
-        </p>
+
+        <div class="filter-row" role="group" aria-label="작품 카테고리 필터">
+          <button class="cat-pill active" data-filter="all">전체 보기 (08)</button>
+          <button class="cat-pill" data-filter="brand">3D · 브랜드 필름 (01)</button>
+          <button class="cat-pill" data-filter="cinema">AI 시네마 본편 (02)</button>
+          <button class="cat-pill" data-filter="edit">편집 · 쇼릴 (02)</button>
+          <button class="cat-pill" data-filter="shorts">세로형 AI 쇼릴 (03)</button>
+        </div>
+
+        <div class="panel-grid" id="panelGrid"></div>
+      </div>
+    </section>
+
+    <section class="stage-section" id="workStage" aria-live="polite">
+      <div class="container" id="stageMount"></div>
+    </section>
+  </div>
+
+  <!-- ===== VIEW B: POSTER DESIGN + INTERACTIVE KALEIDOSCOPE BACKGROUND ===== -->
+  <div class="portfolio-view" id="viewPoster">
+    <section class="poster-view-shell" id="posters">
+      <div class="kaleid-wrap" aria-hidden="true">
+        <canvas id="kaleidCanvas"></canvas>
+        <div class="kaleid-dots"></div>
       </div>
 
-      <div class="filter-row" role="group" aria-label="작품 카테고리 필터">
-        <button class="cat-pill active" data-filter="all">전체 보기 (08)</button>
-        <button class="cat-pill" data-filter="brand">3D · 브랜드 필름 (01)</button>
-        <button class="cat-pill" data-filter="cinema">AI 시네마 본편 (02)</button>
-        <button class="cat-pill" data-filter="edit">편집 · 쇼릴 (02)</button>
-        <button class="cat-pill" data-filter="shorts">세로형 AI 쇼릴 (03)</button>
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-head__kicker">02 // GRAPHIC DESIGN · POSTER STUDIES</div>
+            <h2 class="sec-head__title">포스터 디자인 &amp; <span class="holo-pearl">기획 포트폴리오</span></h2>
+          </div>
+          <p class="sec-head__sub">
+            마우스와 스크롤에 반응하는 만화경 배경 위에서 가로·세로 원본 비율의 포스터를 감상하고,
+            각 작품의 <strong>기획 포트폴리오(주제선정 · USP · 툴 · 구성요소)</strong>를 넘겨볼 수 있습니다.
+          </p>
+        </div>
+
+        <div class="poster-showcase" id="posterShowcase"></div>
+        <div id="posterStage" aria-live="polite"></div>
       </div>
-
-      <div class="panel-grid" id="panelGrid"></div>
-    </div>
-  </section>
-
-  <!-- ===== SECTION 2: DEDICATED ACTIVE WORK STAGE ===== -->
-  <section class="stage-section" id="workStage" aria-live="polite">
-    <div class="container" id="stageMount"></div>
-  </section>
+    </section>
+  </div>
 
   <!-- ===== SPACIOUS FOOTER ===== -->
   <footer class="site-footer">

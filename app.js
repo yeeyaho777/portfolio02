@@ -866,7 +866,10 @@
       if (!activeDeck) return;
       const item = activeDeck.items[activeIdx];
       lbTitle.textContent = activeDeck.title;
-      lbExtLink.href = activeDeck.url;
+      const hasVideo = Boolean(activeDeck.videoId);
+      lbPlayBtn.style.display = hasVideo ? '' : 'none';
+      lbExtLink.style.display = activeDeck.url ? '' : 'none';
+      if (activeDeck.url) lbExtLink.href = activeDeck.url;
 
       if (videoMode) {
         const startParam = item && item.sec ? `&start=${item.sec}` : '';
@@ -966,12 +969,327 @@
   }
 
   /* ========================================================================
+     6. TOP-LEVEL MODE SWITCHER (VIDEO vs POSTER) + POSTER DESIGN & KALEIDOSCOPE
+     ======================================================================== */
+  let activeMode = 'video';
+  let selectedPosterId = POSTER_WORKS[0].id;
+  let activeSlideIdx = 0;
+  let showAllSlides = false;
+  let kaleidResizeFn = null;
+
+  function setPortfolioMode(mode, scrollTargetId) {
+    activeMode = mode;
+    document.querySelectorAll('.mode-tab[data-switch-mode]').forEach(btn => {
+      const on = btn.dataset.switchMode === mode;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+    const vView = document.getElementById('viewVideo');
+    const pView = document.getElementById('viewPoster');
+    if (vView) vView.classList.toggle('active', mode === 'video');
+    if (pView) pView.classList.toggle('active', mode === 'poster');
+
+    if (mode === 'poster' && kaleidResizeFn) {
+      requestAnimationFrame(() => kaleidResizeFn());
+    }
+    if (scrollTargetId) {
+      const el = document.getElementById(scrollTargetId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function renderPosterShowcase() {
+    const grid = document.getElementById('posterShowcase');
+    if (!grid) return;
+
+    // Register full-size poster deck in lightbox
+    LIGHTBOX_DECKS['posters_full'] = {
+      title: '포스터 디자인 원본 보기',
+      videoId: null,
+      url: null,
+      items: POSTER_WORKS.map(p => ({
+        type: 'img',
+        src: p.image,
+        tc: `${p.index} · ${p.catLabel}`,
+        sec: 0,
+        cap: `${p.titleKo} (${p.titleEn}) — ${p.tagline}`
+      }))
+    };
+
+    grid.innerHTML = POSTER_WORKS.map((p, idx) => {
+      const isSelected = p.id === selectedPosterId;
+      return `
+        <article class="poster-card${isSelected ? ' selected' : ''}">
+          <div class="poster-card__frame" data-deck="posters_full" data-idx="${idx}" title="클릭하여 원본 크기로 보기">
+            <img src="${p.image}" alt="${esc(p.titleKo)} 포스터">
+          </div>
+          <div class="poster-card__top">
+            <span class="mini-pill${isSelected ? ' mini-pill--idx' : ''}">${p.index}</span>
+            <span class="poster-card__cat">${esc(p.catLabel)}</span>
+          </div>
+          <h3>${esc(p.titleKo)}</h3>
+          <p class="poster-card__tag">${esc(p.tagline)}</p>
+          <p class="poster-card__desc">${esc(p.summary)}</p>
+          <div class="poster-card__tools">
+            ${p.tools.map(t => `<span class="spec-chip">${esc(t.name)}</span>`).join('')}
+          </div>
+          <div class="poster-card__actions">
+            <button class="pill-btn pill-btn--mint" data-select-poster="${p.id}">
+              <span>기획 포트폴리오 넘겨보기 ↗</span>
+              <span class="mono-sub">/ PROPOSAL</span>
+            </button>
+            <button class="pill-btn pill-btn--glass" data-deck="posters_full" data-idx="${idx}">
+              <span>원본 확대 🔍</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderPosterStage() {
+    const mount = document.getElementById('posterStage');
+    if (!mount) return;
+    const pIdx = POSTER_WORKS.findIndex(x => x.id === selectedPosterId);
+    const p = POSTER_WORKS[pIdx >= 0 ? pIdx : 0];
+    const total = p.slides.length;
+    const slide = p.slides[activeSlideIdx] || p.slides[0];
+
+    const renderSlideHTML = sl => `
+      <div class="proposal-slide">
+        <div class="proposal-slide__head">
+          <div>
+            <div class="proposal-slide__num">SLIDE ${sl.num} // ${esc(sl.chapter)}</div>
+            <h3 class="proposal-slide__title">${esc(sl.headline)}</h3>
+          </div>
+          <p class="proposal-slide__lead">${esc(sl.lead)}</p>
+        </div>
+        <div class="story-grid" style="margin-bottom:0">
+          ${sl.cards.map(c => `
+            <article class="story-card">
+              <span class="story-card__tag">${esc(c.tag)}</span>
+              <h4>${esc(c.title)}</h4>
+              <p>${esc(c.body)}</p>
+            </article>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    mount.innerHTML = `
+      <div class="proposal-stage">
+        <div class="stage-topbar">
+          <div class="stage-crumb">
+            <span class="idx-chip">POSTER ${p.index} / 02</span>
+            <span>${esc(p.titleKo)} 기획 포트폴리오</span>
+            <span>·</span>
+            <span>${esc(p.date)}</span>
+          </div>
+          <div class="stage-nav">
+            <button class="stage-nav-btn" id="toggleAllSlidesBtn">
+              ${showAllSlides ? '슬라이드 넘겨보기' : '전체 6장 한눈에 보기'}
+            </button>
+            <button class="stage-nav-btn" data-select-poster="${POSTER_WORKS[(pIdx + 1) % POSTER_WORKS.length].id}">
+              다음 포스터 →
+            </button>
+          </div>
+        </div>
+
+        ${!showAllSlides ? `
+          <div class="proposal-chapters" role="tablist">
+            ${p.slides.map((sl, i) => `
+              <button class="chapter-pill${i === activeSlideIdx ? ' active' : ''}" data-poster-slide="${i}">
+                ${sl.num} · ${esc(sl.chapter)}
+              </button>
+            `).join('')}
+          </div>
+          ${renderSlideHTML(slide)}
+          <div class="proposal-foot">
+            <div class="proposal-pager">
+              <button class="stage-nav-btn" id="prevSlideBtn">← 이전 장</button>
+              <span class="proposal-counter">${String(activeSlideIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span>
+              <button class="stage-nav-btn" id="nextSlideBtn">다음 장 →</button>
+            </div>
+            <button class="pill-btn pill-btn--glass" data-deck="posters_full" data-idx="${pIdx}">
+              <span>완성 포스터 크게 보기 🔍</span>
+            </button>
+          </div>
+        ` : `
+          ${p.slides.map(renderSlideHTML).join('')}
+        `}
+      </div>
+    `;
+
+    const allBtn = document.getElementById('toggleAllSlidesBtn');
+    if (allBtn) {
+      allBtn.addEventListener('click', () => {
+        showAllSlides = !showAllSlides;
+        renderPosterStage();
+      });
+    }
+    const prevS = document.getElementById('prevSlideBtn');
+    const nextS = document.getElementById('nextSlideBtn');
+    if (prevS) prevS.addEventListener('click', () => { activeSlideIdx = (activeSlideIdx - 1 + total) % total; renderPosterStage(); });
+    if (nextS) nextS.addEventListener('click', () => { activeSlideIdx = (activeSlideIdx + 1) % total; renderPosterStage(); });
+  }
+
+  /* Interactive 10-Fold Holographic Kaleidoscope Background (Mouse + Scroll Reactive) */
+  function initKaleidoscopeCanvas() {
+    const canvas = document.getElementById('kaleidCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
+    let scrollRot = 0;
+
+    function resize() {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const r = parent.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return;
+      W = r.width; H = r.height;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    kaleidResizeFn = resize;
+    resize();
+    window.addEventListener('resize', resize);
+
+    window.addEventListener('mousemove', e => {
+      tx = e.clientX / Math.max(1, window.innerWidth);
+      ty = e.clientY / Math.max(1, window.innerHeight);
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+      scrollRot = (window.scrollY * 0.00045);
+    }, { passive: true });
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let t = 0;
+
+    function drawWedge(radius, phase, mX, mY) {
+      // Crystal petal arcs & faceted kaleidoscope mirrors inside one wedge (mirrored 10x)
+      const shapes = [
+        { r: radius * (0.22 + mX * 0.08), a: phase * 0.8 + mY * 0.9, rx: radius * 0.14, ry: radius * 0.055, color: 'rgba(167, 240, 196, 0.42)' },
+        { r: radius * (0.40 + mY * 0.08), a: -phase * 0.6 + mX * 1.1, rx: radius * 0.20, ry: radius * 0.07, color: 'rgba(166, 221, 248, 0.36)' },
+        { r: radius * (0.58 - mX * 0.07), a: phase * 0.5 - mY * 0.8, rx: radius * 0.24, ry: radius * 0.08, color: 'rgba(223, 178, 242, 0.38)' },
+        { r: radius * (0.76 + mY * 0.05), a: -phase * 0.35 + mX * 0.7, rx: radius * 0.18, ry: radius * 0.06, color: 'rgba(236, 239, 244, 0.28)' }
+      ];
+
+      shapes.forEach((s, idx) => {
+        const px = Math.cos(s.a * 0.35) * s.r;
+        const py = Math.sin(s.a * 0.35) * s.r * 0.55;
+
+        // Faceted diamond / petal stroke
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(s.a + idx * 0.4);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s.rx, s.ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        // Inner crystal facet line
+        ctx.beginPath();
+        ctx.moveTo(-s.rx, 0);
+        ctx.lineTo(0, -s.ry * 0.9);
+        ctx.lineTo(s.rx, 0);
+        ctx.lineTo(0, s.ry * 0.9);
+        ctx.closePath();
+        ctx.fillStyle = s.color.replace(/0\.\d+\)/, '0.07)');
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Radial silver mirror axis hairline
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(radius * 0.92, 0);
+      ctx.strokeStyle = 'rgba(236, 239, 244, 0.14)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+
+    function renderKaleid() {
+      requestAnimationFrame(renderKaleid);
+      if (activeMode !== 'poster' || W < 10) return;
+
+      t += reduced ? 0.0008 : 0.0045;
+      mx += (tx - mx) * 0.05;
+      my += (ty - my) * 0.05;
+
+      ctx.clearRect(0, 0, W, H);
+      const cx = W * 0.5 + (mx - 0.5) * 36;
+      const cy = H * 0.42 + (my - 0.5) * 28;
+      const radius = Math.hypot(W, H) * 0.54;
+
+      // Soft central iridescent prism aura
+      const aura = ctx.createRadialGradient(cx, cy, radius * 0.04, cx, cy, radius * 0.82);
+      aura.addColorStop(0, 'rgba(167, 240, 196, 0.14)');
+      aura.addColorStop(0.38, 'rgba(166, 221, 248, 0.08)');
+      aura.addColorStop(0.7, 'rgba(223, 178, 242, 0.07)');
+      aura.addColorStop(1, 'rgba(7, 9, 9, 0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, W, H);
+
+      // 10-fold mirrored symmetry (5 pairs)
+      const segments = 10;
+      const slice = (Math.PI * 2) / segments;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.14 + scrollRot + (mx - 0.5) * 0.22);
+      for (let i = 0; i < segments; i++) {
+        ctx.save();
+        ctx.rotate(i * slice);
+        if (i % 2 === 1) ctx.scale(1, -1);
+        drawWedge(radius, t, mx, my);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    requestAnimationFrame(renderKaleid);
+  }
+
+  function initModeAndPosterEvents() {
+    document.addEventListener('click', e => {
+      const mBtn = e.target.closest('[data-switch-mode]');
+      if (mBtn) {
+        setPortfolioMode(mBtn.dataset.switchMode, mBtn.dataset.scrollTo || null);
+        return;
+      }
+      const pBtn = e.target.closest('[data-select-poster]');
+      if (pBtn) {
+        selectedPosterId = pBtn.dataset.selectPoster;
+        activeSlideIdx = 0;
+        showAllSlides = false;
+        renderPosterShowcase();
+        renderPosterStage();
+        const st = document.getElementById('posterStage');
+        if (st) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      const sBtn = e.target.closest('[data-poster-slide]');
+      if (sBtn) {
+        activeSlideIdx = Number(sBtn.dataset.posterSlide);
+        renderPosterStage();
+      }
+    });
+  }
+
+  /* ========================================================================
      INIT
      ======================================================================== */
   initSocialCopy();
   initPearlHoloCanvas();
   renderPanelGrid();
   renderActiveStage();
+  renderPosterShowcase();
+  renderPosterStage();
+  initKaleidoscopeCanvas();
   initSelectors();
+  initModeAndPosterEvents();
   initLightbox();
 })();
