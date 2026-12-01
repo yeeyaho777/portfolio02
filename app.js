@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JO EUNJEONG // ROOT.N.BRANCH STUDIO — v3 ENGINE
+   JO EUN JUNG // ROOT.N.BRANCH STUDIO — v3 ENGINE
    1. Book of Shapes Generative Void (Wavy Lines Converging + Hiding Squares)
       + 10-Fold Holographic Kaleidoscope (Poster Mode)
    2. AlignCanvas-Inspired 3D Vinyl Crate Ring Carousel (Mouse Flick · Drag · Hover Levitation)

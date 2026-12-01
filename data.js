@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CHO EUNJEONG // ROOT & BRANCH STUDIO — PORTFOLIO DATA v2
+   JO EUN JUNG // ROOT & BRANCH STUDIO — PORTFOLIO DATA v2
    ========================================================================== */
 
 const SOCIAL_LINKS = [
