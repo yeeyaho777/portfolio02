@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>조은정 · Root &amp; Branch Studio — 영상 포트폴리오</title>
-  <meta name="description" content="조은정(Root & Branch Studio) 영상·3D·AI 필름 포트폴리오. 재생하지 않고도 한눈에 흐름을 볼 수 있는 인터랙티브 프레임 컨택트 시트와 작품별 제작 이야기.">
+  <title>조은정 · ROOT.N.BRANCH — Film, 3D &amp; Poster Archive</title>
+  <meta name="description" content="조은정(Root & Branch Studio) 영상·3D·AI 필름 및 포스터 디자인 포트폴리오. 3D 회전 링과 프레임 컨택트 시트로 작품을 한눈에 감상할 수 있습니다.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,165 +13,107 @@
 </head>
 <body>
 
-  <!-- ===== AIRY TOP HEADER WITH SNS & CONTACT PILLS ===== -->
-  <header class="site-header">
-    <div class="header-pill">
-      <a href="#top" class="brand-mark">
-        <span class="brand-orb" aria-hidden="true"></span>
-        <span>ROOT &amp; BRANCH</span>
-        <span class="sub">조은정</span>
+  <!-- ===== FULL-VIEWPORT METAPHYSICAL GENERATIVE BACKGROUND (BOOK OF SHAPES + KALEIDOSCOPE) ===== -->
+  <canvas id="bgEnsemble" aria-hidden="true"></canvas>
+
+  <!-- ===== WHISPER-QUIET TOP MARGIN CHROME (NO BULKY HEADER BOX) ===== -->
+  <header class="top-bar">
+    <div class="top-bar__left">
+      <a href="#top" class="brand-id">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>ROOT.N.BRANCH</span>
+        <small>/ CHO EUNJEONG</small>
       </a>
-      <nav class="sns-bar" aria-label="SNS 및 연락처">
-        <a class="sns-pill" href="https://notefolio.net/yeeyaho" target="_blank" rel="noopener noreferrer">Notefolio ↗</a>
-        <a class="sns-pill" href="https://youtube.com/@root.n.branch_studio?si=KQcGMIaY5yUY9JH3" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
-        <a class="sns-pill" href="https://www.instagram.com/root.n.branch_studio" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-        <a class="sns-pill" href="https://www.threads.com/@root.n.branch_studio" target="_blank" rel="noopener noreferrer">Threads ↗</a>
-        <button class="sns-pill sns-pill--email" data-copy-email="rootnbranchstudio@gmail.com" title="클릭하여 이메일 주소 복사">
-          rootnbranchstudio@gmail.com
-        </button>
-      </nav>
     </div>
+    <nav class="top-bar__right micro-links" aria-label="SNS 및 연락처">
+      <a class="micro-link" href="https://notefolio.net/yeeyaho" target="_blank" rel="noopener noreferrer">Notefolio ↗</a>
+      <a class="micro-link" href="https://youtube.com/@root.n.branch_studio?si=KQcGMIaY5yUY9JH3" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+      <a class="micro-link" href="https://www.instagram.com/root.n.branch_studio" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+      <a class="micro-link" href="https://www.threads.com/@root.n.branch_studio" target="_blank" rel="noopener noreferrer">Threads ↗</a>
+      <button class="micro-link micro-link--email" data-copy-email="rootnbranchstudio@gmail.com" title="클릭하여 이메일 복사">
+        rootnbranchstudio@gmail.com
+      </button>
+    </nav>
   </header>
 
-  <!-- ===== HERO: LIQUID-PEARL HOLOGRAM SILHOUETTE ===== -->
-  <section class="hero" id="top">
-    <canvas id="holoCanvas" aria-hidden="true"></canvas>
-    <div class="hero__frame-corners" aria-hidden="true">
-      <span class="corner-tick corner-tick--tl">+</span>
-      <span class="corner-tick corner-tick--tr">+</span>
-      <span class="corner-tick corner-tick--bl">+</span>
-      <span class="corner-tick corner-tick--br">+</span>
-    </div>
-
-    <div class="hero__content">
-      <div class="hero__badge">
-        <span class="dot"></span>
-        <span>AI FILM · 3D VISUAL · VIDEO EDITING · SOUND</span>
-      </div>
-      <h1 class="hero__title">
-        <span>CHO EUNJEONG</span>
-        <span class="line-2 holo-pearl">Visual Contact Archive</span>
-      </h1>
-      <p class="hero__lead">
-        영상을 일일이 재생하지 않아도 컷 리듬·색감·연출 의도를 한눈에 살펴볼 수 있도록,
-        3D 브랜드 필름·AI 시네마 본편·스포츠 편집·세로형 AI 광고까지
-        각 작품을 <strong>개별 패널과 인터랙티브 프레임 컨택트 시트</strong>로 정리했습니다.
-      </p>
-      <div class="hero__cta-row">
-        <button class="pill-btn pill-btn--pearl" data-switch-mode="video" data-scroll-to="portfolioTabs">
-          <span>영상 포트폴리오</span>
-          <span class="mono-sub">08 WORKS ↓</span>
-        </button>
-        <button class="pill-btn pill-btn--mint" data-switch-mode="poster" data-scroll-to="portfolioTabs">
-          <span>포스터 디자인</span>
-          <span class="mono-sub">02 WORKS ↓</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="hero__whisper" aria-hidden="true">
-      <span id="heroCoords">PRISM ANGLE · 090° / 45°</span>
-      <span>·</span>
-      <span>SCROLL TO EXPLORE VIDEO &amp; POSTER ARCHIVES</span>
-    </div>
-  </section>
-
-  <!-- ===== TOP-LEVEL PORTFOLIO MODE TABS (VIDEO vs POSTER DESIGN) ===== -->
-  <div class="mode-switch-wrap" id="portfolioTabs">
-    <div class="mode-switch" role="tablist" aria-label="포트폴리오 영역 전환">
-      <button class="mode-tab active" data-switch-mode="video" role="tab" aria-selected="true">
-        <span>영상 포트폴리오</span>
-        <small>VIDEO · 08</small>
-      </button>
-      <button class="mode-tab" data-switch-mode="poster" role="tab" aria-selected="false">
-        <span>포스터 디자인</span>
-        <small>POSTER · 02</small>
-      </button>
-    </div>
+  <!-- Quiet Margin Telemetry Whispers -->
+  <div class="margin-whisper margin-whisper--bl" aria-hidden="true">
+    <span>ARCHIVE <b>2026</b></span>
+    <span>·</span>
+    <span id="whisperCoords">X 0000 / Y 0000</span>
+  </div>
+  <div class="margin-whisper margin-whisper--br" aria-hidden="true">
+    <span id="whisperMode">MODE // <b>VIDEO 3D RING</b></span>
+    <span>·</span>
+    <span>BUSAN · KR</span>
   </div>
 
-  <!-- ===== VIEW A: VIDEO PORTFOLIO (8-WORK PANELS + CONTACT SHEET STAGE) ===== -->
-  <div class="portfolio-view active" id="viewVideo">
-    <section class="selector-section" id="works">
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <div class="sec-head__kicker">01 // VIDEO ARCHIVE · SELECT A PROJECT PANEL</div>
-            <h2 class="sec-head__title">작품별 <span class="holo-pearl">개별 선택 패널</span></h2>
-          </div>
-          <p class="sec-head__sub">
-            보고 싶은 작품 패널을 선택하면 아래 전용 스테이지에 프레임 컨택트 시트와 <strong>제작 이야기 · 상세 보기</strong>가 여유롭게 펼쳐집니다.
-          </p>
-        </div>
+  <div class="page-layer" id="top">
 
-        <div class="filter-row" role="group" aria-label="작품 카테고리 필터">
-          <button class="cat-pill active" data-filter="all">전체 보기 (08)</button>
-          <button class="cat-pill" data-filter="brand">3D · 브랜드 필름 (01)</button>
-          <button class="cat-pill" data-filter="cinema">AI 시네마 본편 (02)</button>
-          <button class="cat-pill" data-filter="edit">편집 · 쇼릴 (02)</button>
-          <button class="cat-pill" data-filter="shorts">세로형 AI 쇼릴 (03)</button>
-        </div>
-
-        <div class="panel-grid" id="panelGrid"></div>
-      </div>
-    </section>
-
-    <section class="stage-section" id="workStage" aria-live="polite">
-      <div class="container" id="stageMount"></div>
-    </section>
-  </div>
-
-  <!-- ===== VIEW B: POSTER DESIGN + INTERACTIVE KALEIDOSCOPE BACKGROUND ===== -->
-  <div class="portfolio-view" id="viewPoster">
-    <section class="poster-view-shell" id="posters">
-      <div class="kaleid-wrap" aria-hidden="true">
-        <canvas id="kaleidCanvas"></canvas>
-        <div class="kaleid-dots"></div>
-      </div>
-
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <div class="sec-head__kicker">02 // GRAPHIC DESIGN · POSTER STUDIES</div>
-            <h2 class="sec-head__title">포스터 디자인 &amp; <span class="holo-pearl">기획 포트폴리오</span></h2>
-          </div>
-          <p class="sec-head__sub">
-            마우스와 스크롤에 반응하는 만화경 배경 위에서 가로·세로 원본 비율의 포스터를 감상하고,
-            각 작품의 <strong>기획 포트폴리오(주제선정 · USP · 툴 · 구성요소)</strong>를 넘겨볼 수 있습니다.
-          </p>
-        </div>
-
-        <div class="poster-showcase" id="posterShowcase"></div>
-        <div id="posterStage" aria-live="polite"></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ===== SPACIOUS FOOTER ===== -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-top">
+    <!-- ===== OPEN VOID STAGE + MODE SWITCHER ===== -->
+    <section class="void-stage">
+      <div class="void-intro">
         <div>
-          <h3 class="holo-pearl">ROOT &amp; BRANCH STUDIO</h3>
-          <p>
-            기획 · 3D 비주얼 · AI 필름 디렉팅 · 영상 편집 · 사운드 디자인.<br>
-            외주 및 프로젝트 협업 문의는 이메일 또는 SNS로 편하게 연락해 주세요.
+          <div class="void-kicker">AI FILM · 3D MOTION · EDITING · GRAPHIC POSTER</div>
+          <h1 class="void-title">
+            <span>CHO EUNJEONG</span><br>
+            <span class="holo-text">VISUAL ARCHIVE</span>
+          </h1>
+          <p class="void-sub">
+            마우스를 스치거나 드래그해 3D 링을 회전시켜 보세요. 원하는 작품을 클릭하면 재생 없이도 전체 흐름을 읽는 프레임 컨택트 시트와 제작 이야기가 펼쳐집니다.
           </p>
         </div>
-        <div class="sns-bar">
-          <a class="sns-pill" href="https://notefolio.net/yeeyaho" target="_blank" rel="noopener noreferrer">Notefolio ↗</a>
-          <a class="sns-pill" href="https://youtube.com/@root.n.branch_studio?si=KQcGMIaY5yUY9JH3" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
-          <a class="sns-pill" href="https://www.instagram.com/root.n.branch_studio" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-          <a class="sns-pill" href="https://www.threads.com/@root.n.branch_studio" target="_blank" rel="noopener noreferrer">Threads ↗</a>
-          <button class="sns-pill sns-pill--email" data-copy-email="rootnbranchstudio@gmail.com">rootnbranchstudio@gmail.com</button>
+
+        <div class="mode-tabs" role="tablist" aria-label="포트폴리오 탭 전환">
+          <button class="mode-tab active" data-switch-mode="video" role="tab" aria-selected="true">
+            <span>VIDEO ARCHIVE</span>
+            <span class="cnt">08</span>
+          </button>
+          <button class="mode-tab" data-switch-mode="poster" role="tab" aria-selected="false">
+            <span>POSTER DESIGN</span>
+            <span class="cnt">02</span>
+          </button>
         </div>
       </div>
-      <div class="footer-bottom">
-        <span>© 2026 CHO EUNJEONG · ROOT &amp; BRANCH STUDIO</span>
-        <span>FRAME CONTACT SHEET PORTFOLIO</span>
+
+      <!-- ===== VIEW A: 3D VINYL CRATE RING CAROUSEL ===== -->
+      <div class="portfolio-view active" id="viewVideoHero">
+        <div class="crate-viewport" id="crateViewport" aria-label="3D 회전 영상 포트폴리오 링">
+          <div class="crate-orbit-ring" aria-hidden="true"></div>
+          <div class="crate-scene" id="crateScene"></div>
+        </div>
+
+        <div class="crate-hud">
+          <div class="crate-focus-readout" id="crateReadout">
+            <small>01 // 3D · 브랜드 필름</small>
+            <strong>속도와 시간 — Lamborghini Revuelto × Richard Mille</strong>
+          </div>
+          <div class="crate-hint">FLICK MOUSE TO SPIN · HOVER TO ELEVATE · CLICK FOR CONTACT SHEET</div>
+          <div class="crate-rail" id="crateRail"></div>
+        </div>
       </div>
-    </div>
-  </footer>
+
+      <!-- ===== VIEW B: POSTER DESIGN SHOWCASE (OVER KALEIDOSCOPE VOID) ===== -->
+      <div class="portfolio-view" id="viewPoster">
+        <div class="poster-view-shell">
+          <div class="poster-showcase" id="posterShowcase"></div>
+          <div id="posterStage" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== OPEN-VOID DETAIL & CONTACT SHEET STAGE (VIDEO MODE) ===== -->
+    <section class="detail-section portfolio-view active" id="viewVideoDetail" aria-live="polite">
+      <div id="stageMount"></div>
+    </section>
+
+    <!-- ===== MINIMAL FOOTER ===== -->
+    <footer class="site-footer">
+      <span>© 2026 CHO EUNJEONG · ROOT.N.BRANCH STUDIO</span>
+      <span>FLUID CONTACT SHEET &amp; 3D ARCHIVE</span>
+    </footer>
+
+  </div>
 
   <!-- ===== LIGHTBOX ===== -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="프레임 상세 보기">

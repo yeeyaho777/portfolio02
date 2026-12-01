@@ -1,6 +1,9 @@
 /* ==========================================================================
-   CHO EUNJEONG // ROOT & BRANCH STUDIO — v2 INTERACTIVE ENGINE
-   Liquid-Pearl Hologram Canvas · Panel Selector · Contact Sheets · Story Details
+   CHO EUNJEONG // ROOT.N.BRANCH STUDIO — v3 ENGINE
+   1. Book of Shapes Generative Void (Wavy Lines Converging + Hiding Squares)
+      + 10-Fold Holographic Kaleidoscope (Poster Mode)
+   2. AlignCanvas-Inspired 3D Vinyl Crate Ring Carousel (Mouse Flick · Drag · Hover Levitation)
+   3. Contact Sheet Showcase + Production Details + Poster Proposal Deck
    ========================================================================== */
 (function () {
   'use strict';
@@ -13,13 +16,20 @@
 
   const fmtTime = sec => {
     const s = Math.max(0, Math.floor(sec));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   };
 
+  let activeMode = 'video';
+  let selectedWorkId = ALL_WORKS[0].id;
+  let detailsOpen = false;
+  let densityDeep = false;
+  let selectedPosterId = POSTER_WORKS[0].id;
+  let activeSlideIdx = 0;
+  let showAllSlides = false;
+  const LIGHTBOX_DECKS = {};
+
   /* ========================================================================
-     1. TOAST NOTIFICATION & EMAIL COPY
+     1. TOAST & EMAIL COPY + MARGIN COORDINATES
      ======================================================================== */
   let toastTimer = null;
   function showToast(msg) {
@@ -31,37 +41,35 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
   }
 
-  function initSocialCopy() {
-    document.addEventListener('click', e => {
-      const btn = e.target.closest('[data-copy-email]');
-      if (!btn) return;
-      const email = btn.dataset.copyEmail;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(email).then(() => {
-          showToast('이메일 주소가 복사되었습니다 · ' + email);
-        }).catch(() => {});
-      } else {
-        showToast(email);
-      }
-    });
-  }
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-copy-email]');
+    if (!btn) return;
+    const email = btn.dataset.copyEmail;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(() => showToast('이메일 복사 완료 · ' + email)).catch(() => {});
+    } else {
+      showToast(email);
+    }
+  });
 
   /* ========================================================================
-     2. 3D GEOMETRIC HOLOGRAPHIC HERO CANVAS
-        v1 Geometric Sculpture × Notefolio Silver / Mint / Sky / Pink-Lilac Palette
+     2. FULL-VIEWPORT METAPHYSICAL GENERATIVE BACKGROUND CANVAS
+        Video Mode:  Book of Shapes — Hiding Squares + Wavy Lines Converging
+        Poster Mode: 10-Fold Interactive Holographic Kaleidoscope
      ======================================================================== */
-  function initPearlHoloCanvas() {
-    const canvas = document.getElementById('holoCanvas');
+  function initGenerativeVoid() {
+    const canvas = document.getElementById('bgEnsemble');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const coordEl = document.getElementById('heroCoords');
+    const coordEl = document.getElementById('whisperCoords');
+
     let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let mx = 0.5, my = 0.48, tx = 0.5, ty = 0.48;
-    let scrollFactor = 0;
+    let mx = 0.5, my = 0.45, tx = 0.5, ty = 0.45;
+    let scrollY = 0;
 
     function resize() {
-      const r = canvas.parentElement.getBoundingClientRect();
-      W = r.width; H = r.height;
+      W = window.innerWidth;
+      H = window.innerHeight;
       canvas.width = Math.floor(W * dpr);
       canvas.height = Math.floor(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -70,261 +78,413 @@
     window.addEventListener('resize', resize);
 
     window.addEventListener('mousemove', e => {
-      tx = e.clientX / Math.max(1, window.innerWidth);
-      ty = e.clientY / Math.max(1, window.innerHeight);
+      tx = e.clientX / Math.max(1, W);
+      ty = e.clientY / Math.max(1, H);
       if (coordEl) {
-        coordEl.textContent = `PRISM ANGLE · ${String(Math.round(tx * 180)).padStart(3, '0')}° / ${String(Math.round(ty * 90)).padStart(2, '0')}°`;
+        coordEl.textContent = `X ${String(Math.round(e.clientX)).padStart(4, '0')} / Y ${String(Math.round(e.clientY)).padStart(4, '0')}`;
       }
     }, { passive: true });
 
     window.addEventListener('scroll', () => {
-      scrollFactor = Math.min(1.5, window.scrollY / Math.max(1, window.innerHeight));
+      scrollY = window.scrollY;
     }, { passive: true });
 
-    // Golden ratio icosahedron vertices & edges (from v1 geometric structure)
-    const phi = (1 + Math.sqrt(5)) / 2;
-    const rawVerts = [
-      [-1,  phi, 0], [ 1,  phi, 0], [-1, -phi, 0], [ 1, -phi, 0],
-      [0, -1,  phi], [0,  1,  phi], [0, -1, -phi], [0,  1, -phi],
-      [ phi, 0, -1], [ phi, 0,  1], [-phi, 0, -1], [-phi, 0,  1]
-    ].map(([x, y, z]) => {
-      const l = Math.hypot(x, y, z);
-      return [x / l, y / l, z / l];
-    });
+    // Smooth organic 2D noise helper for Hiding Squares
+    function fieldNoise(x, y, t) {
+      return (
+        Math.sin(x * 0.42 + t * 0.7) * Math.cos(y * 0.38 - t * 0.5) +
+        Math.sin((x + y) * 0.25 + t * 0.45) * 0.55 +
+        Math.cos((x - y) * 0.31 - t * 0.35) * 0.45
+      ) / 2.0; // approx -1..1
+    }
 
-    const edges = [];
-    for (let i = 0; i < rawVerts.length; i++) {
-      for (let j = i + 1; j < rawVerts.length; j++) {
-        const d = Math.hypot(
-          rawVerts[i][0] - rawVerts[j][0],
-          rawVerts[i][1] - rawVerts[j][1],
-          rawVerts[i][2] - rawVerts[j][2]
-        );
-        if (d < 1.12) edges.push([i, j]);
+    function drawHidingSquares(t) {
+      // Positioned gracefully in the open upper-left / left-margin void (like Book of Shapes)
+      const cols = W > 900 ? 15 : 10;
+      const rows = W > 900 ? 15 : 10;
+      const cell = W > 900 ? 22 : 18;
+      const ox = W * 0.055;
+      const oy = H * 0.16 - Math.min(80, scrollY * 0.04);
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const n = fieldNoise(c, r, t);
+          const bx = ox + c * cell;
+          const by = oy + r * cell;
+          const dist = Math.hypot(bx - mx * W, by - my * H);
+          const prox = Math.max(0, 1 - dist / 240);
+
+          // Noise-driven scale + subtle cursor breathing
+          const norm = Math.max(0, Math.min(1, (n + 1) * 0.5 + prox * 0.35));
+          const sz = Math.max(1.4, norm * (cell * 0.56));
+          const driftX = Math.sin(r * 0.4 + t) * 4 * (1 - norm);
+          const driftY = Math.cos(c * 0.4 - t) * 4 * (1 - norm);
+
+          // Subtle holographic pearl tinting (Silver -> Mint -> Sky -> Lilac)
+          const alpha = 0.045 + norm * 0.13 + prox * 0.16;
+          if (prox > 0.25) {
+            ctx.fillStyle = `rgba(167, 240, 196, ${alpha})`; // mint glow near cursor
+          } else if ((c + r) % 7 === 0) {
+            ctx.fillStyle = `rgba(223, 178, 242, ${alpha * 0.9})`; // lilac whisper
+          } else if ((c + r) % 5 === 0) {
+            ctx.fillStyle = `rgba(166, 221, 248, ${alpha * 0.85})`; // sky whisper
+          } else {
+            ctx.fillStyle = `rgba(232, 238, 244, ${alpha * 0.72})`; // silver
+          }
+          ctx.fillRect(bx + driftX - sz * 0.5, by + driftY - sz * 0.5, sz, sz);
+        }
       }
     }
 
-    // Inner octahedron prism core
-    const octVerts = [
-      [0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]
-    ];
-    const octEdges = [
-      [0, 2], [0, 3], [0, 4], [0, 5],
-      [1, 2], [1, 3], [1, 4], [1, 5],
-      [2, 4], [4, 3], [3, 5], [5, 2]
-    ];
+    function drawWavyLinesConverging(t) {
+      // Signature Book of Shapes "Wavy Lines Converging" sweeping across the right/center-bottom void
+      const lineCount = W > 900 ? 34 : 22;
+      const startX = W * 0.24;
+      const endX = W * 0.96;
+      const spanX = endX - startX;
+      const topY = H * 0.17;
+      const bandH = H * 0.68;
+      const steps = 84;
 
-    function rot3D([x, y, z], ax, ay, az) {
-      let x1 = x * Math.cos(ay) + z * Math.sin(ay);
-      let z1 = -x * Math.sin(ay) + z * Math.cos(ay);
-      let y2 = y * Math.cos(ax) - z1 * Math.sin(ax);
-      let z2 = y * Math.sin(ax) + z1 * Math.cos(ax);
-      let x3 = x1 * Math.cos(az) - y2 * Math.sin(az);
-      let y3 = x1 * Math.sin(az) + y2 * Math.cos(az);
-      return [x3, y3, z2];
+      const cursorWaveX = mx;
+      const cursorAmp = (my - 0.5) * 95;
+
+      for (let i = 0; i < lineCount; i++) {
+        const frac = i / (lineCount - 1); // 0..1
+        const baseY = topY + frac * bandH;
+
+        // Holographic silver -> mint -> sky -> pink-lavender gradient across the line ensemble
+        const grad = ctx.createLinearGradient(startX, baseY, endX, baseY - 80);
+        grad.addColorStop(0.0, `rgba(232, 238, 245, ${0.06 + (1 - Math.abs(frac - 0.5) * 2) * 0.07})`);
+        grad.addColorStop(0.35, `rgba(167, 240, 196, ${0.14 + Math.sin(frac * Math.PI) * 0.14})`);
+        grad.addColorStop(0.68, `rgba(166, 221, 248, ${0.15 + Math.sin(frac * Math.PI) * 0.14})`);
+        grad.addColorStop(1.0, `rgba(223, 178, 242, ${0.16 + Math.sin(frac * Math.PI) * 0.14})`);
+
+        ctx.beginPath();
+        for (let s = 0; s <= steps; s++) {
+          const u = s / steps; // 0 (calm straight left) -> 1 (sculpted converging right)
+          const x = startX + u * spanX;
+
+          // Smooth envelope: flat on the left, waves & converges organically toward the right
+          const env = Math.pow(Math.max(0, (u - 0.12) / 0.88), 1.65);
+
+          // Converging ribbon bundles (creates the exact sculpted interference moiré from Book of Shapes!)
+          const bundleShift = Math.sin(u * 5.2 - t * 0.9 + frac * 1.15) * 44 * env;
+          const convergePull = Math.sin(frac * Math.PI * 3.0 + u * 3.4 - t * 0.55) * 26 * env;
+          const lift = -u * u * 72 * (0.45 + 0.55 * Math.sin(frac * Math.PI));
+
+          // Cursor ripple interaction
+          const dx = (x / W) - cursorWaveX;
+          const ripple = Math.exp(-dx * dx * 18) * cursorAmp * env * Math.sin(frac * Math.PI);
+
+          const y = baseY + bundleShift + convergePull + lift + ripple - (scrollY * 0.03 * env);
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+      }
     }
 
-    function proj([x, y, z], cx, cy, scale) {
-      const fov = 3.2;
-      const p = fov / (fov + z);
-      return [cx + x * scale * p, cy + y * scale * p, z, p];
+    function drawKaleidoscope(t) {
+      const cx = W * 0.5 + (mx - 0.5) * 44;
+      const cy = H * 0.48 + (my - 0.5) * 32;
+      const radius = Math.hypot(W, H) * 0.52;
+
+      const aura = ctx.createRadialGradient(cx, cy, radius * 0.04, cx, cy, radius * 0.85);
+      aura.addColorStop(0, 'rgba(167, 240, 196, 0.11)');
+      aura.addColorStop(0.4, 'rgba(166, 221, 248, 0.06)');
+      aura.addColorStop(0.75, 'rgba(223, 178, 242, 0.05)');
+      aura.addColorStop(1, 'rgba(3, 4, 5, 0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, W, H);
+
+      const segments = 10;
+      const slice = (Math.PI * 2) / segments;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.12 + scrollY * 0.00045 + (mx - 0.5) * 0.24);
+      for (let i = 0; i < segments; i++) {
+        ctx.save();
+        ctx.rotate(i * slice);
+        if (i % 2 === 1) ctx.scale(1, -1);
+
+        const petals = [
+          { r: radius * (0.20 + mx * 0.08), a: t * 0.7 + my * 0.9, rx: radius * 0.13, ry: radius * 0.048, col: 'rgba(167, 240, 196, 0.28)' },
+          { r: radius * (0.38 + my * 0.08), a: -t * 0.55 + mx * 1.1, rx: radius * 0.19, ry: radius * 0.065, col: 'rgba(166, 221, 248, 0.24)' },
+          { r: radius * (0.56 - mx * 0.06), a: t * 0.45 - my * 0.8, rx: radius * 0.22, ry: radius * 0.072, col: 'rgba(223, 178, 242, 0.26)' },
+          { r: radius * (0.74 + my * 0.05), a: -t * 0.3 + mx * 0.6, rx: radius * 0.16, ry: radius * 0.052, col: 'rgba(236, 241, 246, 0.20)' }
+        ];
+        petals.forEach((p, idx) => {
+          const px = Math.cos(p.a * 0.35) * p.r;
+          const py = Math.sin(p.a * 0.35) * p.r * 0.55;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(p.a + idx * 0.4);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = p.col;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(radius * 0.9, 0);
+        ctx.strokeStyle = 'rgba(236, 241, 246, 0.07)';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
     }
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let t = 0;
 
-    function frame() {
-      t += reduced ? 0.001 : 0.007;
-      mx += (tx - mx) * 0.065;
-      my += (ty - my) * 0.065;
+    function loop() {
+      t += reduced ? 0.001 : 0.009;
+      mx += (tx - mx) * 0.055;
+      my += (ty - my) * 0.055;
 
       ctx.clearRect(0, 0, W, H);
 
-      const cx = W * 0.5 + (mx - 0.5) * 48;
-      const cy = H * 0.48 + (my - 0.5) * 34;
-      const baseR = Math.min(W, H) * 0.28;
-
-      // 1) Concentric radial calibration tick arcs (Silver base + soft Mint / Sky / Pink-Lilac pulse)
-      ctx.save();
-      ctx.translate(W * 0.5, H * 0.5);
-      for (let ring = 1; ring <= 4; ring++) {
-        const rad = baseR * (0.88 + ring * 0.42);
-        const ticks = 54 + ring * 18;
-        for (let i = 0; i < ticks; i++) {
-          const ang = (i / ticks) * Math.PI * 2 + t * (ring % 2 === 0 ? 0.05 : -0.035);
-          const x1 = Math.cos(ang) * rad;
-          const y1 = Math.sin(ang) * rad;
-          const len = i % 6 === 0 ? 9 : 4;
-          const x2 = Math.cos(ang) * (rad + len);
-          const y2 = Math.sin(ang) * (rad + len);
-          const pulse = Math.sin(ang * 3 - t * 1.9 + ring * 1.1);
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          if (pulse > 0.84) {
-            if (ring === 1 || ring === 3) ctx.strokeStyle = 'rgba(167, 240, 196, 0.58)'; // soft mint
-            else if (ring === 2) ctx.strokeStyle = 'rgba(166, 221, 248, 0.56)';          // soft sky
-            else ctx.strokeStyle = 'rgba(223, 178, 242, 0.56)';                           // soft pink-lilac
-            ctx.lineWidth = 1.35;
-          } else {
-            ctx.strokeStyle = 'rgba(232, 238, 245, 0.1)';
-            ctx.lineWidth = 1;
-          }
-          ctx.stroke();
-        }
-      }
-      ctx.restore();
-
-      // 2) Dotted topographic wave floor (Silver dust + subtle Mint / Sky / Lilac cursor glow)
-      const cols = Math.max(24, Math.floor(W / 38));
-      const rows = 13;
-      for (let r = 0; r < rows; r++) {
-        const v = r / (rows - 1);
-        const pyBase = H * (0.58 + v * 0.44);
-        const spread = 0.55 + v * 0.95;
-        for (let c = 0; c < cols; c++) {
-          const u = (c / (cols - 1)) - 0.5;
-          const px = W * 0.5 + u * W * spread + (mx - 0.5) * 28 * v;
-          const wave = Math.sin(u * 8.5 + t * 1.2) * Math.cos(v * 5.5 - t * 0.8) * 15 * v;
-          const py = pyBase + wave;
-          const dist = Math.hypot(px - mx * W, py - my * H);
-          const glow = Math.max(0, 1 - dist / 240);
-          const alpha = 0.11 + v * 0.18 + glow * 0.46;
-          const pick = (c + r) % 9;
-          if (glow > 0.35) {
-            ctx.fillStyle = `rgba(167, 240, 196, ${alpha})`; // mint near cursor
-          } else if (glow > 0.15) {
-            ctx.fillStyle = `rgba(166, 221, 248, ${alpha})`; // sky halo
-          } else if (pick === 0) {
-            ctx.fillStyle = `rgba(223, 178, 242, ${alpha * 0.85})`; // soft pink-lilac speckle
-          } else if (pick === 4) {
-            ctx.fillStyle = `rgba(167, 240, 196, ${alpha * 0.7})`;  // soft mint speckle
-          } else {
-            ctx.fillStyle = `rgba(232, 238, 245, ${alpha * 0.5})`;  // silver
-          }
-          ctx.fillRect(px, py, 1.7 + glow * 1.3, 1.7 + glow * 1.3);
-        }
+      if (activeMode === 'poster') {
+        drawKaleidoscope(t);
+      } else {
+        drawHidingSquares(t);
+        drawWavyLinesConverging(t);
       }
 
-      // 3) Soft Notefolio-toned Holographic Glass Aura behind the 3D Sculpture
-      const halo = ctx.createRadialGradient(cx + baseR * 0.18, cy - baseR * 0.12, baseR * 0.06, cx, cy, baseR * 1.48);
-      halo.addColorStop(0, 'rgba(167, 240, 196, 0.16)');   // soft mint core
-      halo.addColorStop(0.32, 'rgba(166, 221, 248, 0.10)'); // soft sky
-      halo.addColorStop(0.62, 'rgba(223, 178, 242, 0.08)'); // soft pink-lavender
-      halo.addColorStop(1, 'rgba(7, 9, 9, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, baseR * 1.48, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 4) Horizontal Halftone Silhouette Disk (Soft Mint × Pink-Lilac iridescent sheen)
-      ctx.save();
-      const silR = baseR * 0.62;
-      for (let sy = -silR; sy <= silR; sy += 5.5) {
-        const halfW = Math.sqrt(Math.max(0, silR * silR - sy * sy));
-        const shift = Math.sin(sy * 0.055 + t * 2.0) * 4.5;
-        const norm = (sy + silR) / (silR * 2);
-        const fade = Math.sin(norm * Math.PI);
-
-        ctx.strokeStyle = `rgba(167, 240, 196, ${0.035 + fade * 0.085})`; // mint sheen
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(cx - halfW + shift - 2.5, cy + sy);
-        ctx.lineTo(cx + halfW + shift - 2.5, cy + sy);
-        ctx.stroke();
-
-        ctx.strokeStyle = `rgba(223, 178, 242, ${0.03 + fade * 0.075})`; // pink-lilac sheen
-        ctx.beginPath();
-        ctx.moveTo(cx - halfW - shift + 2.5, cy + sy);
-        ctx.lineTo(cx + halfW - shift + 2.5, cy + sy);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // 5) Interactive 3D Holographic Icosahedron (Silver + Mint/Sky/Pink-Lilac refraction)
-      const ax = (my - 0.5) * 1.35 + t * 0.36 + scrollFactor * 0.85;
-      const ay = (mx - 0.5) * 1.85 + t * 0.52 + scrollFactor * 1.3;
-      const az = t * 0.16;
-
-      const projected = rawVerts.map(v => proj(rot3D(v, ax, ay, az), cx, cy, baseR));
-
-      // Subtle holographic foil gradient across the 3D wireframe
-      const wireGrad = ctx.createLinearGradient(cx - baseR, cy - baseR, cx + baseR, cy + baseR);
-      wireGrad.addColorStop(0, 'rgba(236, 239, 244, 0.78)');   // silver
-      wireGrad.addColorStop(0.35, 'rgba(167, 240, 196, 0.76)'); // soft mint
-      wireGrad.addColorStop(0.68, 'rgba(166, 221, 248, 0.76)'); // soft sky
-      wireGrad.addColorStop(1, 'rgba(223, 178, 242, 0.78)');    // soft pink-lavender
-
-      const layers = [
-        { ox: -2.6, oy: 0.6, stroke: 'rgba(223, 178, 242, 0.34)', w: 1.0 }, // soft pink-lilac refraction
-        { ox: 2.6, oy: -0.6, stroke: 'rgba(167, 240, 196, 0.38)', w: 1.0 }, // soft mint refraction
-        { ox: 0, oy: 0, stroke: wireGrad, w: 1.3 }                          // main iridescent silver wire
-      ];
-
-      layers.forEach(ch => {
-        ctx.strokeStyle = ch.stroke;
-        ctx.lineWidth = ch.w;
-        ctx.beginPath();
-        for (let i = 0; i < edges.length; i++) {
-          const [a, b] = edges[i];
-          const pa = projected[a], pb = projected[b];
-          ctx.moveTo(pa[0] + ch.ox, pa[1] + ch.oy);
-          ctx.lineTo(pb[0] + ch.ox, pb[1] + ch.oy);
-        }
-        ctx.stroke();
-      });
-
-      // Vertex registration pips (Silver & Soft Mint)
-      projected.forEach(([px, py, pz], idx) => {
-        const s = pz < 0 ? 3.8 : 2.2;
-        if (pz < 0) {
-          ctx.fillStyle = idx % 3 === 0 ? '#A7F0C4' : (idx % 3 === 1 ? '#ECEFF4' : '#DFB2F2');
-        } else {
-          ctx.fillStyle = 'rgba(232, 238, 245, 0.38)';
-        }
-        ctx.fillRect(px - s / 2, py - s / 2, s, s);
-      });
-
-      // 6) Inner counter-rotating Octahedron Prism Core (Soft Sky-Mint glow)
-      const innerProj = octVerts.map(v => proj(rot3D(v, -ax * 1.28, -ay * 1.12, az * 1.8), cx, cy, baseR * 0.48));
-      const coreGrad = ctx.createLinearGradient(cx - baseR * 0.5, cy - baseR * 0.5, cx + baseR * 0.5, cy + baseR * 0.5);
-      coreGrad.addColorStop(0, 'rgba(167, 240, 196, 0.72)');
-      coreGrad.addColorStop(0.5, 'rgba(236, 239, 244, 0.65)');
-      coreGrad.addColorStop(1, 'rgba(166, 221, 248, 0.72)');
-      ctx.strokeStyle = coreGrad;
-      ctx.lineWidth = 1.05;
-      ctx.beginPath();
-      octEdges.forEach(([a, b]) => {
-        ctx.moveTo(innerProj[a][0], innerProj[a][1]);
-        ctx.lineTo(innerProj[b][0], innerProj[b][1]);
-      });
-      ctx.stroke();
-
-      // 7) Tilted Holographic Orbital Ring (Notefolio Glass Ribbon Colors: Silver → Mint → Sky → Pink-Lilac)
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(t * 0.18 + (mx - 0.5) * 0.48);
-      ctx.scale(1, 0.34 + (my - 0.5) * 0.2);
-      const ringGrad = ctx.createLinearGradient(-baseR * 1.28, 0, baseR * 1.28, 0);
-      ringGrad.addColorStop(0, 'rgba(236, 239, 244, 0.12)');
-      ringGrad.addColorStop(0.28, 'rgba(167, 240, 196, 0.72)');
-      ringGrad.addColorStop(0.56, 'rgba(166, 221, 248, 0.68)');
-      ringGrad.addColorStop(0.82, 'rgba(223, 178, 242, 0.72)');
-      ringGrad.addColorStop(1, 'rgba(236, 239, 244, 0.14)');
-      ctx.strokeStyle = ringGrad;
-      ctx.lineWidth = 1.65;
-      ctx.beginPath();
-      ctx.arc(0, 0, baseR * 1.28, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      requestAnimationFrame(frame);
+      requestAnimationFrame(loop);
     }
-    requestAnimationFrame(frame);
+    requestAnimationFrame(loop);
   }
 
   /* ========================================================================
-     3. CONTACT SHEET FRAME BUILDER (TRIMMED OUTRO + ZERO STRETCH)
+     3. ALIGNCANVAS-INSPIRED 3D VINYL CRATE INTERACTIVE RING CAROUSEL
+        - Smooth continuous orbital rotation
+        - Mouse flick across viewport boosts angular velocity ("휘리릭!")
+        - Drag-to-spin with inertial momentum
+        - Hover slows ring & levitates + scales the hovered video card
+        - Click card -> springs to front & opens Contact Sheet below
+     ======================================================================== */
+  let snapRingToIndex = () => {};
+
+  function initVinylCrateCarousel() {
+    const viewport = document.getElementById('crateViewport');
+    const scene = document.getElementById('crateScene');
+    const readout = document.getElementById('crateReadout');
+    const rail = document.getElementById('crateRail');
+    if (!viewport || !scene) return;
+
+    const N = ALL_WORKS.length;
+    const stepRad = (Math.PI * 2) / N;
+
+    scene.innerHTML = ALL_WORKS.map((w, i) => `
+      <div class="crate-card${w.id === selectedWorkId ? ' selected' : ''}" data-idx="${i}" data-work-id="${w.id}" role="button" tabindex="0" aria-label="${esc(w.titleKo)} 선택">
+        <div class="crate-card__inner">
+          <img class="crate-card__img" src="${w.thumb}" alt="${esc(w.titleKo)}" draggable="false">
+          <div class="crate-card__meta">
+            <div style="min-width:0">
+              <div class="crate-card__idx">${w.index}</div>
+              <div class="crate-card__name">${esc(w.titleKo)}</div>
+            </div>
+            <span class="crate-card__dur">${esc(w.duration)}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    if (rail) {
+      rail.innerHTML = ALL_WORKS.map((w, i) => `
+        <button class="rail-btn${w.id === selectedWorkId ? ' active' : ''}" data-rail-idx="${i}" data-work-id="${w.id}">
+          <span class="rail-num">${w.index}</span>
+          <span>${esc(w.titleKo)}</span>
+        </button>
+      `).join('');
+    }
+
+    const cards = [...scene.querySelectorAll('.crate-card')];
+    const railBtns = rail ? [...rail.querySelectorAll('.rail-btn')] : [];
+
+    let angle = 0;          // current rotation angle (radians)
+    let vel = 0.0022;       // current angular velocity
+    const baseSpeed = 0.0022;
+    let targetAngle = null; // when snapping to a clicked work
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragMoved = false;
+    let lastMouseX = null;
+    let hoveredIdx = -1;
+
+    function updateReadout(idx) {
+      const w = ALL_WORKS[idx];
+      if (!w || !readout) return;
+      readout.innerHTML = `
+        <small>${w.index} // ${esc(w.catLabel)} · ${esc(w.duration)}</small>
+        <strong>${esc(w.titleKo)} <span style="color:var(--text-dim);font-weight:400;font-size:0.75em">— ${esc(w.titleEn)}</span></strong>
+      `;
+    }
+
+    function syncSelectedClasses() {
+      cards.forEach(c => c.classList.toggle('selected', c.dataset.workId === selectedWorkId));
+      railBtns.forEach(b => b.classList.toggle('active', b.dataset.workId === selectedWorkId));
+    }
+
+    snapRingToIndex = (idx) => {
+      // Compute shortest angular delta so card idx faces front (angle + idx*stepRad === 0 mod 2pi)
+      const desired = -idx * stepRad;
+      const diff = Math.atan2(Math.sin(desired - angle), Math.cos(desired - angle));
+      targetAngle = angle + diff;
+      vel = 0;
+      updateReadout(idx);
+      syncSelectedClasses();
+    };
+
+    // Mouse flick impulse ("휘리릭!") when sweeping across the 3D ring
+    viewport.addEventListener('mousemove', e => {
+      if (isDragging) {
+        const dx = e.clientX - dragStartX;
+        dragStartX = e.clientX;
+        if (Math.abs(dx) > 2) dragMoved = true;
+        angle += dx * 0.0052;
+        vel = dx * 0.0042;
+        targetAngle = null;
+        return;
+      }
+      if (lastMouseX !== null && hoveredIdx === -1) {
+        const dx = e.clientX - lastMouseX;
+        // Inject responsive kinetic spin when user flicks cursor across the ring
+        if (Math.abs(dx) > 4) {
+          vel += Math.max(-0.045, Math.min(0.045, dx * 0.00058));
+          targetAngle = null;
+        }
+      }
+      lastMouseX = e.clientX;
+    }, { passive: true });
+
+    viewport.addEventListener('mouseleave', () => {
+      lastMouseX = null;
+      hoveredIdx = -1;
+      isDragging = false;
+      viewport.classList.remove('dragging');
+    });
+
+    // Pointer Drag support (mouse & touch)
+    viewport.addEventListener('pointerdown', e => {
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragMoved = false;
+      targetAngle = null;
+      viewport.classList.add('dragging');
+    });
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      viewport.classList.remove('dragging');
+    });
+
+    // Horizontal trackpad / shift+wheel spin
+    viewport.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+        e.preventDefault();
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        vel += Math.max(-0.035, Math.min(0.035, -d * 0.00025));
+        targetAngle = null;
+      }
+    }, { passive: false });
+
+    // Card hover levitation + click to inspect
+    cards.forEach((card, idx) => {
+      card.addEventListener('mouseenter', () => {
+        hoveredIdx = idx;
+        card.classList.add('hovered');
+        updateReadout(idx);
+      });
+      card.addEventListener('mouseleave', () => {
+        if (hoveredIdx === idx) hoveredIdx = -1;
+        card.classList.remove('hovered');
+      });
+      card.addEventListener('click', () => {
+        if (dragMoved) return;
+        const id = card.dataset.workId;
+        selectWork(id, true);
+        snapRingToIndex(idx);
+      });
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectWork(card.dataset.workId, true);
+          snapRingToIndex(idx);
+        }
+      });
+    });
+
+    railBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        selectWork(btn.dataset.workId, true);
+        snapRingToIndex(idx);
+      });
+    });
+
+    // 60fps 3D Vinyl Crate positioning loop
+    function animateRing() {
+      requestAnimationFrame(animateRing);
+      if (activeMode !== 'video') return;
+
+      if (targetAngle !== null) {
+        const diff = targetAngle - angle;
+        angle += diff * 0.1;
+        if (Math.abs(diff) < 0.001) {
+          angle = targetAngle;
+          targetAngle = null;
+        }
+      } else if (!isDragging) {
+        const targetVel = hoveredIdx !== -1 ? baseSpeed * 0.12 : baseSpeed;
+        vel += (targetVel - vel) * (hoveredIdx !== -1 ? 0.12 : 0.035);
+        angle += vel;
+      }
+
+      const vw = viewport.clientWidth || 1200;
+      const rx = Math.min(430, vw * 0.34);
+      const rz = Math.min(280, vw * 0.22);
+
+      let frontIdx = 0;
+      let maxZ = -Infinity;
+
+      for (let i = 0; i < N; i++) {
+        const a = angle + i * stepRad;
+        const x = Math.sin(a) * rx;
+        const z = Math.cos(a) * rz; // +rz is front, -rz is back
+        const y = -Math.cos(a) * 16; // gentle elliptical tilt
+
+        // Vinyl Crate angled orientation: tangent-tilted cards turning to face viewer in front
+        const rotY = (a * 180) / Math.PI;
+        const depthNorm = (z + rz) / (2 * rz); // 0 (back) .. 1 (front)
+        const scale = 0.72 + depthNorm * 0.34;
+        const opacity = 0.36 + depthNorm * 0.64;
+
+        const card = cards[i];
+        card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        card.style.zIndex = String(hoveredIdx === i ? 999 : Math.round(depthNorm * 100));
+        card.style.opacity = String(hoveredIdx === i ? 1 : opacity.toFixed(3));
+
+        if (z > maxZ) { maxZ = z; frontIdx = i; }
+      }
+
+      if (hoveredIdx === -1 && Math.abs(vel) > 0.006) {
+        updateReadout(frontIdx);
+      }
+    }
+    updateReadout(0);
+    requestAnimationFrame(animateRing);
+  }
+
+  /* ========================================================================
+     4. CONTACT SHEET BUILDER + ACTIVE WORK STAGE (OPEN VOID LAYOUT)
      ======================================================================== */
   function buildWorkFrames(work, targetCount) {
     if (work.hdSheet) {
@@ -368,9 +528,7 @@
     const frames = [];
 
     for (let i = 0; i < count; i++) {
-      const fIdx = count === 1
-        ? startF
-        : Math.round(startF + (endF - startF) * (i / (count - 1)));
+      const fIdx = count === 1 ? startF : Math.round(startF + (endF - startF) * (i / (count - 1)));
       const sheetIdx = Math.min(m.sheets.length - 1, Math.floor(fIdx / perSheet));
       const sheet = m.sheets[sheetIdx];
       const localIdx = Math.min(sheet.cols * sheet.rows - 1, fIdx % perSheet);
@@ -397,49 +555,7 @@
     return frames;
   }
 
-  /* ========================================================================
-     4. PANEL SELECTOR & ACTIVE WORK STAGE STATE
-     ======================================================================== */
-  let selectedWorkId = ALL_WORKS[0].id;
-  let currentFilter = 'all';
-  let detailsOpen = false;
-  let densityDeep = false;
-  const LIGHTBOX_DECKS = {};
-
-  function renderPanelGrid() {
-    const grid = document.getElementById('panelGrid');
-    if (!grid) return;
-
-    grid.innerHTML = ALL_WORKS.map(w => {
-      const isSelected = w.id === selectedWorkId;
-      const isHidden = currentFilter !== 'all' && w.category !== currentFilter;
-      return `
-        <button class="work-panel${isSelected ? ' selected' : ''}${isHidden ? ' hidden' : ''}"
-                data-select-work="${w.id}"
-                aria-pressed="${isSelected}">
-          <div class="work-panel__thumb">
-            <img src="${w.thumb}" alt="${esc(w.titleKo)}" loading="lazy">
-            <div class="work-panel__badges">
-              <span class="mini-pill mini-pill--idx">${w.index}</span>
-              <span class="mini-pill">${esc(w.duration)}</span>
-            </div>
-          </div>
-          <div class="work-panel__body">
-            <span class="work-panel__cat">${esc(w.catLabel)}</span>
-            <h3 class="work-panel__title">${esc(w.titleKo)}</h3>
-            <p class="work-panel__en">${esc(w.titleEn)}</p>
-            <div class="work-panel__foot">
-              <span>${w.ratio} · CONTACT SHEET</span>
-              <span>${isSelected ? '열람 중 ●' : '선택 보기 →'}</span>
-            </div>
-          </div>
-        </button>
-      `;
-    }).join('');
-  }
-
   function renderDetailsDrawerContent(w) {
-    // 1. Common Creator Focus Points
     const pointsHTML = (w.storyPoints || []).map(pt => `
       <article class="story-card">
         <span class="story-card__tag">${esc(pt.label)}</span>
@@ -450,7 +566,6 @@
 
     let extraHTML = '';
 
-    // 2. Lamborghini Special: Color Grading Sliders + Concept/Process Report
     if (w.storyType === 'lamborghini') {
       const deckKey = 'lambo_process';
       LIGHTBOX_DECKS[deckKey] = {
@@ -463,9 +578,8 @@
           ...w.process.transitions.map(t => ({ type: 'img', src: t.src, tc: t.tc, sec: 29, cap: `${t.title} — ${t.desc}` }))
         ]
       };
-
       extraHTML = `
-        <p class="sub-heading">COLOR GRADING · 원본 렌더 vs 완성 영상 비교 (슬라이더를 좌우로 드래그해 보세요)</p>
+        <p class="sub-heading">COLOR GRADING · 원본 렌더 vs 완성 영상 비교 (슬라이더를 좌우로 드래그)</p>
         <div class="grading-grid">
           ${w.colorGrading.map((g, gi) => `
             <article class="grading-card">
@@ -478,16 +592,12 @@
                 <span class="ba-tag ba-tag--r">GRADED · ${g.tc}</span>
                 <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="${esc(g.title)} 비교">
               </div>
-              <div class="grading-card__txt">
-                <h5>0${gi + 1}. ${esc(g.title)}</h5>
-                <p>${esc(g.note)}</p>
-              </div>
+              <div class="grading-card__txt"><h5>0${gi + 1}. ${esc(g.title)}</h5><p>${esc(g.note)}</p></div>
             </article>
           `).join('')}
         </div>
-
         <p class="sub-heading">CONCEPT &amp; EXPLODED 3D ARCHITECTURE</p>
-        <div class="media-grid-2" style="margin-bottom:18px">
+        <div class="media-grid-2" style="margin-bottom:16px">
           ${w.process.concepts.map((c, i) => `
             <figure class="media-card">
               <img src="${c.src}" alt="${esc(c.title)}" loading="lazy" data-deck="${deckKey}" data-idx="${i}">
@@ -495,7 +605,7 @@
             </figure>
           `).join('')}
         </div>
-        <div class="media-grid-4" style="margin-bottom:18px">
+        <div class="media-grid-4" style="margin-bottom:16px">
           ${w.process.ideas.map((c, i) => `
             <figure class="media-card">
               <img src="${c.src}" alt="${esc(c.title)}" loading="lazy" data-deck="${deckKey}" data-idx="${2 + i}">
@@ -503,7 +613,6 @@
             </figure>
           `).join('')}
         </div>
-
         <p class="sub-heading">MATCH-CUT TRANSITION · 교량 사선 → 시계 분침 (00:29.26 – 00:30.63)</p>
         <div class="media-grid-3">
           ${w.process.transitions.map((t, i) => `
@@ -516,7 +625,6 @@
       `;
     }
 
-    // 3. Perseus Special: Sound Quality Comparison Engineering Report + HD Key Stills
     if (w.storyType === 'perseus_sound' && w.soundReport) {
       const sr = w.soundReport;
       const stillDeck = `stills_${w.id}`;
@@ -529,34 +637,29 @@
           ...w.keyStills.map((s, i) => ({ type: 'img', src: s.src, tc: `STILL 0${i + 1}`, sec: 0, cap: s.cap }))
         ]
       };
-
       extraHTML = `
         <p class="sub-heading">SOUND QUALITY ANALYSIS · AI 생성 원본 vs 페르세우스 직접 제작 사운드 비교</p>
         <div class="sound-hero">
           <div class="score-card">
             <small>AI 생성 원본 (편집 전)</small>
-            <div class="score-card__num" style="color:var(--text-dim)">${sr.aiScore}<span style="font-size:18px;font-weight:400"> / 100</span></div>
+            <div class="score-card__num" style="color:var(--text-dim)">${sr.aiScore}<span style="font-size:16px;font-weight:400"> / 100</span></div>
             <p>평면 모노 · 강약 변화 부족 · 이질적 효과음</p>
           </div>
           <div class="score-card score-card--highlight">
             <small>페르세우스 직접 제작본 (74.6초)</small>
-            <div class="score-card__num holo-pearl">${sr.customScore}<span style="font-size:18px;font-weight:400"> / 100</span></div>
+            <div class="score-card__num holo-text">${sr.customScore}<span style="font-size:16px;font-weight:400"> / 100</span></div>
             <p>AI 원본 대비 +26점 향상 · 공간감·강약 대폭 개선</p>
           </div>
           <div class="score-card">
             <small>리미터(-1.5dB) 마스터링 최적화 시</small>
-            <div class="score-card__num" style="color:var(--pearl-mint)">${sr.optimizedScore}<span style="font-size:18px;font-weight:400"> / 100</span></div>
+            <div class="score-card__num" style="color:var(--holo-mint)">${sr.optimizedScore}<span style="font-size:16px;font-weight:400"> / 100</span></div>
             <p>시네마틱 완성 기준(70점+) 상회 잠재력</p>
           </div>
         </div>
-
         <div class="sound-metrics">
           ${sr.metrics.map(mt => `
             <div class="metric-row">
-              <div class="metric-row__top">
-                <strong>${esc(mt.name)}</strong>
-                <span>만점 ${mt.max}점</span>
-              </div>
+              <div class="metric-row__top"><strong>${esc(mt.name)}</strong><span>만점 ${mt.max}점</span></div>
               <div class="bar-pair">
                 <div class="bar-line">
                   <span>AI 원본</span>
@@ -564,26 +667,18 @@
                   <span style="text-align:right">${mt.ai}점 · ${esc(mt.aiVal)}</span>
                 </div>
                 <div class="bar-line">
-                  <span style="color:var(--pearl-white)">제작본</span>
+                  <span style="color:var(--holo-silver)">제작본</span>
                   <div class="bar-track"><div class="bar-fill--custom" style="width:${Math.round((mt.custom / mt.max) * 100)}%"></div></div>
-                  <span style="text-align:right;color:var(--pearl-ice)">${mt.custom}점 · ${esc(mt.customVal)}</span>
+                  <span style="text-align:right;color:var(--holo-mint)">${mt.custom}점 · ${esc(mt.customVal)}</span>
                 </div>
               </div>
             </div>
           `).join('')}
         </div>
-
         <p class="sub-heading">DYNAMIC NARRATIVE ARC · 74.6초 사운드 기승전결 곡선</p>
         <div class="arc-grid">
-          ${sr.arc.map(a => `
-            <div class="arc-step">
-              <small>${esc(a.time)}s</small>
-              <h5>${esc(a.phase)}</h5>
-              <p>${esc(a.desc)}</p>
-            </div>
-          `).join('')}
+          ${sr.arc.map(a => `<div class="arc-step"><small>${esc(a.time)}s</small><h5>${esc(a.phase)}</h5><p>${esc(a.desc)}</p></div>`).join('')}
         </div>
-
         <p class="sub-heading">KEY CINEMATIC STILLS</p>
         <div class="media-grid-3">
           ${w.keyStills.map((s, si) => `
@@ -596,7 +691,6 @@
       `;
     }
 
-    // 4. Clytemnestra Special: Key Stills + Original English/Korean Lyrics
     if (w.storyType === 'clytemnestra' && w.lyrics) {
       const stillDeck = `stills_${w.id}`;
       LIGHTBOX_DECKS[stillDeck] = {
@@ -608,7 +702,6 @@
           ...w.keyStills.map((s, i) => ({ type: 'img', src: s.src, tc: `STILL 0${i + 1}`, sec: 0, cap: s.cap }))
         ]
       };
-
       extraHTML = `
         <p class="sub-heading">KEY CINEMATIC STILLS</p>
         <div class="media-grid-3">
@@ -619,16 +712,9 @@
             </figure>
           `).join('')}
         </div>
-
         <p class="sub-heading">ORIGINAL LYRICS &amp; NARRATIVE HIGHLIGHTS</p>
         <div class="lyrics-grid">
-          ${w.lyrics.map(ly => `
-            <div class="lyric-card">
-              <small>${esc(ly.section)}</small>
-              <p class="en">${esc(ly.en)}</p>
-              <p class="ko">${esc(ly.ko)}</p>
-            </div>
-          `).join('')}
+          ${w.lyrics.map(ly => `<div class="lyric-card"><small>${esc(ly.section)}</small><p class="en">${esc(ly.en)}</p><p class="ko">${esc(ly.ko)}</p></div>`).join('')}
         </div>
       `;
     }
@@ -637,9 +723,9 @@
       <div class="details-header">
         <div>
           <h3>제작 이야기 · Production Notes</h3>
-          <p>${esc(w.titleKo)} 작업에서 특히 공들인 연출·편집·사운드 포인트를 정리했습니다.</p>
+          <p>${esc(w.titleKo)} 작업에서 집중한 연출·편집·사운드 포인트를 정리했습니다.</p>
         </div>
-        <button class="stage-nav-btn" id="closeDetailsBtn">상세 접기 ↑</button>
+        <button class="quiet-btn" id="closeDetailsBtn">접기 ↑</button>
       </div>
       <div class="story-grid">${pointsHTML}</div>
       ${extraHTML}
@@ -653,15 +739,10 @@
     const w = ALL_WORKS[wIdx >= 0 ? wIdx : 0];
 
     const isHD = Boolean(w.hdSheet);
-    const frameCount = isHD ? 24 : (densityDeep ? w.fullFrames : w.defaultFrames);
+    const frameCount = isHD ? 28 : (densityDeep ? w.fullFrames : w.defaultFrames);
     const frames = buildWorkFrames(w, frameCount);
     const deckKey = `stage_${w.id}`;
-    LIGHTBOX_DECKS[deckKey] = {
-      title: `${w.index} · ${w.titleKo}`,
-      videoId: w.id,
-      url: w.url,
-      items: frames
-    };
+    LIGHTBOX_DECKS[deckKey] = { title: `${w.index} · ${w.titleKo}`, videoId: w.id, url: w.url, items: frames };
 
     const gridCols = isHD ? 4 : w.gridCols;
     const gridClass = gridCols === 6 ? 'sheet-grid sheet-grid--6' : 'sheet-grid sheet-grid--4';
@@ -679,9 +760,9 @@
          </div>`;
 
     const densityHTML = isHD
-      ? `<span class="sheet-live" id="stageLiveTc">${frames.length}F HD STORYBOARD · 엔딩 텍스트 모션 포함 · 프레임에 마우스를 올려 보세요</span>`
+      ? `<span class="sheet-live" id="stageLiveTc">${frames.length}F HD STORYBOARD · 엔딩 텍스트 모션 포함</span>`
       : `
-        <span class="sheet-live" id="stageLiveTc">프레임 클릭 시 확대 &amp; 해당 구간부터 재생</span>
+        <span class="sheet-live" id="stageLiveTc">프레임 클릭 시 확대 &amp; 구간 재생</span>
         <div class="density-pills" role="group" aria-label="프레임 밀도">
           <button class="${!densityDeep ? 'active' : ''}" data-set-density="normal">${w.defaultFrames}F 기본</button>
           <button class="${densityDeep ? 'active' : ''}" data-set-density="deep">${w.fullFrames}F 상세</button>
@@ -689,17 +770,18 @@
       `;
 
     mount.innerHTML = `
-      <div class="stage-shell">
+      <div class="detail-frame">
         <div class="stage-topbar">
           <div class="stage-crumb">
-            <span class="idx-chip">${w.index} / 08</span>
+            <span class="idx-chip">SELECTED // ${w.index} OF 08</span>
+            <span>·</span>
             <span>${esc(w.catLabel)}</span>
             <span>·</span>
             <span>${esc(w.specs)}</span>
           </div>
           <div class="stage-nav">
-            <button class="stage-nav-btn" id="prevWorkBtn">← 이전 작품</button>
-            <button class="stage-nav-btn" id="nextWorkBtn">다음 작품 →</button>
+            <button class="quiet-btn" id="prevWorkBtn">← 이전 작품</button>
+            <button class="quiet-btn" id="nextWorkBtn">다음 작품 →</button>
           </div>
         </div>
 
@@ -709,23 +791,23 @@
             <p class="stage-en">${esc(w.titleEn)}</p>
             <p class="stage-summary">${esc(w.summary)}</p>
             <div class="stage-specs">
-              <span class="spec-chip">러닝타임 ${esc(w.duration)}</span>
-              <span class="spec-chip">화면비 ${esc(w.ratio)}</span>
+              <span class="spec-chip">${esc(w.duration)}</span>
+              <span class="spec-chip">${esc(w.ratio)}</span>
               ${w.tools.map(t => `<span class="spec-chip">${esc(t)}</span>`).join('')}
             </div>
             <div class="stage-actions">
-              <button class="pill-btn pill-btn--mint" id="toggleDetailsBtn" aria-expanded="${detailsOpen}">
+              <button class="pill-btn pill-btn--holo" id="toggleDetailsBtn" aria-expanded="${detailsOpen}">
                 <span>${detailsOpen ? '제작 이야기 접기 ↑' : '제작 이야기 · 상세 보기 ↗'}</span>
                 <span class="mono-sub">/ DETAILS</span>
               </button>
-              <button class="pill-btn pill-btn--glass" data-play-yt="${w.id}" data-play-title="${esc(w.titleKo)}" data-play-url="${w.url}">
+              <button class="pill-btn pill-btn--ghost" data-play-yt="${w.id}" data-play-title="${esc(w.titleKo)}" data-play-url="${w.url}">
                 <span>영상 재생 ▶</span>
               </button>
-              <a class="pill-btn pill-btn--glass" href="${w.url}" target="_blank" rel="noopener noreferrer">
+              <a class="pill-btn pill-btn--ghost" href="${w.url}" target="_blank" rel="noopener noreferrer">
                 <span>YouTube ↗</span>
               </a>
               ${w.shortsUrl ? `
-                <a class="pill-btn pill-btn--glass" href="${w.shortsUrl}" target="_blank" rel="noopener noreferrer">
+                <a class="pill-btn pill-btn--ghost" href="${w.shortsUrl}" target="_blank" rel="noopener noreferrer">
                   <span>${esc(w.shortsLabel || '숏츠 버전 ↗')}</span>
                 </a>
               ` : ''}
@@ -737,8 +819,8 @@
         <div class="sheet-block">
           <div class="sheet-block__head">
             <h3 class="sheet-block__title">
-              <span>프레임 컨택트 시트</span>
-              <small>${frames.length} FRAMES · 재생 없이 한눈에 전체 흐름 확인</small>
+              <span>FRAME CONTACT SHEET</span>
+              <small>${frames.length} CUTS · 재생 없이 전체 분위기 한눈에 보기</small>
             </h3>
             <div class="sheet-controls">${densityHTML}</div>
           </div>
@@ -762,17 +844,17 @@
       </div>
     `;
 
-    // Wire Prev / Next Work
     document.getElementById('prevWorkBtn').addEventListener('click', () => {
       const nextIdx = (wIdx - 1 + ALL_WORKS.length) % ALL_WORKS.length;
       selectWork(ALL_WORKS[nextIdx].id, false);
+      snapRingToIndex(nextIdx);
     });
     document.getElementById('nextWorkBtn').addEventListener('click', () => {
       const nextIdx = (wIdx + 1) % ALL_WORKS.length;
       selectWork(ALL_WORKS[nextIdx].id, false);
+      snapRingToIndex(nextIdx);
     });
 
-    // Wire Toggle Details Pill Button
     const toggleBtn = document.getElementById('toggleDetailsBtn');
     const drawer = document.getElementById('detailsDrawer');
     toggleBtn.addEventListener('click', () => {
@@ -780,9 +862,7 @@
       drawer.classList.toggle('open', detailsOpen);
       toggleBtn.setAttribute('aria-expanded', String(detailsOpen));
       toggleBtn.querySelector('span:first-child').textContent = detailsOpen ? '제작 이야기 접기 ↑' : '제작 이야기 · 상세 보기 ↗';
-      if (detailsOpen) {
-        setTimeout(() => drawer.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-      }
+      if (detailsOpen) setTimeout(() => drawer.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     });
     const closeDetailsBtn = document.getElementById('closeDetailsBtn');
     if (closeDetailsBtn) {
@@ -794,7 +874,6 @@
       });
     }
 
-    // Wire Density Pills
     mount.querySelectorAll('[data-set-density]').forEach(btn => {
       btn.addEventListener('click', () => {
         densityDeep = btn.dataset.setDensity === 'deep';
@@ -802,7 +881,6 @@
       });
     });
 
-    // Wire Before/After Sliders if present
     mount.querySelectorAll('[data-ba]').forEach(wrap => {
       const range = wrap.querySelector('.ba-range');
       const after = wrap.querySelector('.ba-after');
@@ -822,44 +900,168 @@
     selectedWorkId = id;
     densityDeep = false;
     detailsOpen = false;
-    renderPanelGrid();
     renderActiveStage();
     if (shouldScroll) {
-      const sec = document.getElementById('workStage');
+      const sec = document.getElementById('viewVideoDetail');
       if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
-  function initSelectors() {
-    document.addEventListener('click', e => {
-      const card = e.target.closest('[data-select-work]');
-      if (card) {
-        selectWork(card.dataset.selectWork, true);
-        return;
-      }
-      const fBtn = e.target.closest('[data-filter]');
-      if (fBtn) {
-        currentFilter = fBtn.dataset.filter;
-        document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b === fBtn));
-        renderPanelGrid();
-        // If current selected work is hidden by filter, select first matching work
-        const visible = ALL_WORKS.filter(w => currentFilter === 'all' || w.category === currentFilter);
-        if (visible.length && !visible.some(w => w.id === selectedWorkId)) {
-          selectWork(visible[0].id, false);
-        }
-      }
-    });
-
-    document.addEventListener('mouseover', e => {
-      const cell = e.target.closest('[data-hover-tc]');
-      if (!cell) return;
-      const live = document.getElementById('stageLiveTc');
-      if (live) live.textContent = cell.dataset.hoverTc;
-    });
-  }
+  document.addEventListener('mouseover', e => {
+    const cell = e.target.closest('[data-hover-tc]');
+    if (!cell) return;
+    const live = document.getElementById('stageLiveTc');
+    if (live) live.textContent = cell.dataset.hoverTc;
+  });
 
   /* ========================================================================
-     5. LIGHTBOX (ZOOMED FRAME + INLINE TIMESTAMP YOUTUBE PLAYER)
+     5. POSTER DESIGN TAB & INTERACTIVE PROPOSAL VIEWER
+     ======================================================================== */
+  function setPortfolioMode(mode) {
+    activeMode = mode;
+    document.querySelectorAll('.mode-tab[data-switch-mode]').forEach(btn => {
+      const on = btn.dataset.switchMode === mode;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+    const vh = document.getElementById('viewVideoHero');
+    const vd = document.getElementById('viewVideoDetail');
+    const vp = document.getElementById('viewPoster');
+    const wm = document.getElementById('whisperMode');
+
+    if (vh) vh.classList.toggle('active', mode === 'video');
+    if (vd) vd.classList.toggle('active', mode === 'video');
+    if (vp) vp.classList.toggle('active', mode === 'poster');
+    if (wm) wm.innerHTML = mode === 'poster' ? 'MODE // <b>POSTER KALEIDOSCOPE</b>' : 'MODE // <b>VIDEO 3D RING</b>';
+  }
+
+  function renderPosterShowcase() {
+    const grid = document.getElementById('posterShowcase');
+    if (!grid) return;
+
+    LIGHTBOX_DECKS['posters_full'] = {
+      title: '포스터 디자인 원본 보기',
+      videoId: null,
+      url: null,
+      items: POSTER_WORKS.map(p => ({
+        type: 'img', src: p.image, tc: `${p.index} · ${p.catLabel}`, sec: 0,
+        cap: `${p.titleKo} (${p.titleEn}) — ${p.tagline}`
+      }))
+    };
+
+    grid.innerHTML = POSTER_WORKS.map((p, idx) => {
+      const isSelected = p.id === selectedPosterId;
+      return `
+        <article class="poster-card${isSelected ? ' selected' : ''}">
+          <div class="poster-card__frame" data-deck="posters_full" data-idx="${idx}" title="클릭하여 원본 확대">
+            <img src="${p.image}" alt="${esc(p.titleKo)} 포스터">
+          </div>
+          <div class="poster-card__top">
+            <span>POSTER ${p.index}</span>
+            <span>${esc(p.catLabel)}</span>
+          </div>
+          <h3>${esc(p.titleKo)}</h3>
+          <p class="poster-card__tag">${esc(p.tagline)}</p>
+          <p class="poster-card__desc">${esc(p.summary)}</p>
+          <div class="poster-card__tools">
+            ${p.tools.map(t => `<span class="spec-chip">${esc(t.name)}</span>`).join('')}
+          </div>
+          <div class="poster-card__actions">
+            <button class="pill-btn pill-btn--holo" data-select-poster="${p.id}">
+              <span>기획 포트폴리오 넘겨보기 ↗</span>
+              <span class="mono-sub">/ PROPOSAL</span>
+            </button>
+            <button class="pill-btn pill-btn--ghost" data-deck="posters_full" data-idx="${idx}">
+              <span>원본 확대 🔍</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderPosterStage() {
+    const mount = document.getElementById('posterStage');
+    if (!mount) return;
+    const pIdx = POSTER_WORKS.findIndex(x => x.id === selectedPosterId);
+    const p = POSTER_WORKS[pIdx >= 0 ? pIdx : 0];
+    const total = p.slides.length;
+    const slide = p.slides[activeSlideIdx] || p.slides[0];
+
+    const renderSlideHTML = sl => `
+      <div class="proposal-slide">
+        <div class="proposal-slide__head">
+          <div>
+            <div class="proposal-slide__num">SLIDE ${sl.num} // ${esc(sl.chapter)}</div>
+            <h3 class="proposal-slide__title">${esc(sl.headline)}</h3>
+          </div>
+          <p class="proposal-slide__lead">${esc(sl.lead)}</p>
+        </div>
+        <div class="story-grid" style="margin-bottom:0">
+          ${sl.cards.map(c => `<article class="story-card"><span class="story-card__tag">${esc(c.tag)}</span><h4>${esc(c.title)}</h4><p>${esc(c.body)}</p></article>`).join('')}
+        </div>
+      </div>
+    `;
+
+    mount.innerHTML = `
+      <div class="proposal-stage">
+        <div class="stage-topbar">
+          <div class="stage-crumb">
+            <span class="idx-chip">POSTER ${p.index} OF 02</span>
+            <span>·</span>
+            <span>${esc(p.titleKo)} 기획 포트폴리오</span>
+          </div>
+          <div class="stage-nav">
+            <button class="quiet-btn" id="toggleAllSlidesBtn">${showAllSlides ? '슬라이드 넘겨보기' : '전체 6장 한눈에 보기'}</button>
+            <button class="quiet-btn" data-select-poster="${POSTER_WORKS[(pIdx + 1) % POSTER_WORKS.length].id}">다음 포스터 →</button>
+          </div>
+        </div>
+
+        ${!showAllSlides ? `
+          <div class="proposal-chapters" role="tablist">
+            ${p.slides.map((sl, i) => `<button class="chapter-pill${i === activeSlideIdx ? ' active' : ''}" data-poster-slide="${i}">${sl.num} · ${esc(sl.chapter)}</button>`).join('')}
+          </div>
+          ${renderSlideHTML(slide)}
+          <div class="proposal-foot">
+            <div class="proposal-pager">
+              <button class="quiet-btn" id="prevSlideBtn">← 이전 장</button>
+              <span class="proposal-counter">${String(activeSlideIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span>
+              <button class="quiet-btn" id="nextSlideBtn">다음 장 →</button>
+            </div>
+            <button class="pill-btn pill-btn--ghost" data-deck="posters_full" data-idx="${pIdx}"><span>완성 포스터 크게 보기 🔍</span></button>
+          </div>
+        ` : p.slides.map(renderSlideHTML).join('')}
+      </div>
+    `;
+
+    const allBtn = document.getElementById('toggleAllSlidesBtn');
+    if (allBtn) allBtn.addEventListener('click', () => { showAllSlides = !showAllSlides; renderPosterStage(); });
+    const prevS = document.getElementById('prevSlideBtn');
+    const nextS = document.getElementById('nextSlideBtn');
+    if (prevS) prevS.addEventListener('click', () => { activeSlideIdx = (activeSlideIdx - 1 + total) % total; renderPosterStage(); });
+    if (nextS) nextS.addEventListener('click', () => { activeSlideIdx = (activeSlideIdx + 1) % total; renderPosterStage(); });
+  }
+
+  document.addEventListener('click', e => {
+    const mBtn = e.target.closest('[data-switch-mode]');
+    if (mBtn) { setPortfolioMode(mBtn.dataset.switchMode); return; }
+    const pBtn = e.target.closest('[data-select-poster]');
+    if (pBtn) {
+      selectedPosterId = pBtn.dataset.selectPoster;
+      activeSlideIdx = 0;
+      showAllSlides = false;
+      renderPosterShowcase();
+      renderPosterStage();
+      const st = document.getElementById('posterStage');
+      if (st) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    const sBtn = e.target.closest('[data-poster-slide]');
+    if (sBtn) { activeSlideIdx = Number(sBtn.dataset.posterSlide); renderPosterStage(); }
+  });
+
+  /* ========================================================================
+     6. LIGHTBOX (FRAME ZOOM + TIMESTAMP YOUTUBE PLAY)
      ======================================================================== */
   function initLightbox() {
     const lb = document.getElementById('lightbox');
@@ -874,9 +1076,7 @@
     const lbNext = document.getElementById('lbNext');
     const lbClose = document.getElementById('lbClose');
 
-    let activeDeck = null;
-    let activeIdx = 0;
-    let videoMode = false;
+    let activeDeck = null, activeIdx = 0, videoMode = false;
 
     function renderStage() {
       if (!activeDeck) return;
@@ -887,21 +1087,13 @@
       lbExtLink.style.display = activeDeck.url ? '' : 'none';
       if (activeDeck.url) lbExtLink.href = activeDeck.url;
 
-      if (videoMode) {
+      if (videoMode && hasVideo) {
         const startParam = item && item.sec ? `&start=${item.sec}` : '';
-        lbStage.innerHTML = `
-          <iframe class="lb-yt"
-            src="https://www.youtube.com/embed/${activeDeck.videoId}?autoplay=1&rel=0${startParam}"
-            title="${esc(activeDeck.title)}"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen></iframe>
-        `;
+        lbStage.innerHTML = `<iframe class="lb-yt" src="https://www.youtube.com/embed/${activeDeck.videoId}?autoplay=1&rel=0${startParam}" title="${esc(activeDeck.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
         lbPlayBtn.textContent = '프레임 보기';
         lbCap.textContent = activeDeck.title;
         lbCount.textContent = 'YOUTUBE PLAY';
-        lbPrev.style.display = 'none';
-        lbNext.style.display = 'none';
-        lbStrip.style.display = 'none';
+        lbPrev.style.display = 'none'; lbNext.style.display = 'none'; lbStrip.style.display = 'none';
         return;
       }
 
@@ -929,29 +1121,19 @@
     function openDeck(key, idx) {
       const deck = LIGHTBOX_DECKS[key];
       if (!deck) return;
-      activeDeck = deck;
-      activeIdx = (idx + deck.items.length) % deck.items.length;
-      videoMode = false;
-      lb.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      renderStage();
+      activeDeck = deck; activeIdx = (idx + deck.items.length) % deck.items.length; videoMode = false;
+      lb.classList.add('open'); document.body.style.overflow = 'hidden'; renderStage();
     }
 
     function openDirectVideo(videoId, title, url) {
       activeDeck = { title, videoId, url, items: [{ type: 'video', sec: 0, tc: '00:00', cap: title }] };
-      activeIdx = 0;
-      videoMode = true;
-      lb.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      renderStage();
+      activeIdx = 0; videoMode = true;
+      lb.classList.add('open'); document.body.style.overflow = 'hidden'; renderStage();
     }
 
     function close() {
-      lb.classList.remove('open');
-      lbStage.innerHTML = '';
-      document.body.style.overflow = '';
-      activeDeck = null;
-      videoMode = false;
+      lb.classList.remove('open'); lbStage.innerHTML = ''; document.body.style.overflow = '';
+      activeDeck = null; videoMode = false;
     }
 
     document.addEventListener('click', e => {
@@ -977,335 +1159,19 @@
     lbPlayBtn.addEventListener('click', () => {
       if (!activeDeck) return;
       if (activeDeck.items[0].type === 'video') { close(); return; }
-      videoMode = !videoMode;
-      renderStage();
+      videoMode = !videoMode; renderStage();
     });
     lbClose.addEventListener('click', close);
     lb.addEventListener('click', e => { if (e.target === lb) close(); });
   }
 
   /* ========================================================================
-     6. TOP-LEVEL MODE SWITCHER (VIDEO vs POSTER) + POSTER DESIGN & KALEIDOSCOPE
-     ======================================================================== */
-  let activeMode = 'video';
-  let selectedPosterId = POSTER_WORKS[0].id;
-  let activeSlideIdx = 0;
-  let showAllSlides = false;
-  let kaleidResizeFn = null;
-
-  function setPortfolioMode(mode, scrollTargetId) {
-    activeMode = mode;
-    document.querySelectorAll('.mode-tab[data-switch-mode]').forEach(btn => {
-      const on = btn.dataset.switchMode === mode;
-      btn.classList.toggle('active', on);
-      btn.setAttribute('aria-selected', String(on));
-    });
-    const vView = document.getElementById('viewVideo');
-    const pView = document.getElementById('viewPoster');
-    if (vView) vView.classList.toggle('active', mode === 'video');
-    if (pView) pView.classList.toggle('active', mode === 'poster');
-
-    if (mode === 'poster' && kaleidResizeFn) {
-      requestAnimationFrame(() => kaleidResizeFn());
-    }
-    if (scrollTargetId) {
-      const el = document.getElementById(scrollTargetId);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
-
-  function renderPosterShowcase() {
-    const grid = document.getElementById('posterShowcase');
-    if (!grid) return;
-
-    // Register full-size poster deck in lightbox
-    LIGHTBOX_DECKS['posters_full'] = {
-      title: '포스터 디자인 원본 보기',
-      videoId: null,
-      url: null,
-      items: POSTER_WORKS.map(p => ({
-        type: 'img',
-        src: p.image,
-        tc: `${p.index} · ${p.catLabel}`,
-        sec: 0,
-        cap: `${p.titleKo} (${p.titleEn}) — ${p.tagline}`
-      }))
-    };
-
-    grid.innerHTML = POSTER_WORKS.map((p, idx) => {
-      const isSelected = p.id === selectedPosterId;
-      return `
-        <article class="poster-card${isSelected ? ' selected' : ''}">
-          <div class="poster-card__frame" data-deck="posters_full" data-idx="${idx}" title="클릭하여 원본 크기로 보기">
-            <img src="${p.image}" alt="${esc(p.titleKo)} 포스터">
-          </div>
-          <div class="poster-card__top">
-            <span class="mini-pill${isSelected ? ' mini-pill--idx' : ''}">${p.index}</span>
-            <span class="poster-card__cat">${esc(p.catLabel)}</span>
-          </div>
-          <h3>${esc(p.titleKo)}</h3>
-          <p class="poster-card__tag">${esc(p.tagline)}</p>
-          <p class="poster-card__desc">${esc(p.summary)}</p>
-          <div class="poster-card__tools">
-            ${p.tools.map(t => `<span class="spec-chip">${esc(t.name)}</span>`).join('')}
-          </div>
-          <div class="poster-card__actions">
-            <button class="pill-btn pill-btn--mint" data-select-poster="${p.id}">
-              <span>기획 포트폴리오 넘겨보기 ↗</span>
-              <span class="mono-sub">/ PROPOSAL</span>
-            </button>
-            <button class="pill-btn pill-btn--glass" data-deck="posters_full" data-idx="${idx}">
-              <span>원본 확대 🔍</span>
-            </button>
-          </div>
-        </article>
-      `;
-    }).join('');
-  }
-
-  function renderPosterStage() {
-    const mount = document.getElementById('posterStage');
-    if (!mount) return;
-    const pIdx = POSTER_WORKS.findIndex(x => x.id === selectedPosterId);
-    const p = POSTER_WORKS[pIdx >= 0 ? pIdx : 0];
-    const total = p.slides.length;
-    const slide = p.slides[activeSlideIdx] || p.slides[0];
-
-    const renderSlideHTML = sl => `
-      <div class="proposal-slide">
-        <div class="proposal-slide__head">
-          <div>
-            <div class="proposal-slide__num">SLIDE ${sl.num} // ${esc(sl.chapter)}</div>
-            <h3 class="proposal-slide__title">${esc(sl.headline)}</h3>
-          </div>
-          <p class="proposal-slide__lead">${esc(sl.lead)}</p>
-        </div>
-        <div class="story-grid" style="margin-bottom:0">
-          ${sl.cards.map(c => `
-            <article class="story-card">
-              <span class="story-card__tag">${esc(c.tag)}</span>
-              <h4>${esc(c.title)}</h4>
-              <p>${esc(c.body)}</p>
-            </article>
-          `).join('')}
-        </div>
-      </div>
-    `;
-
-    mount.innerHTML = `
-      <div class="proposal-stage">
-        <div class="stage-topbar">
-          <div class="stage-crumb">
-            <span class="idx-chip">POSTER ${p.index} / 02</span>
-            <span>${esc(p.titleKo)} 기획 포트폴리오</span>
-            <span>·</span>
-            <span>${esc(p.date)}</span>
-          </div>
-          <div class="stage-nav">
-            <button class="stage-nav-btn" id="toggleAllSlidesBtn">
-              ${showAllSlides ? '슬라이드 넘겨보기' : '전체 6장 한눈에 보기'}
-            </button>
-            <button class="stage-nav-btn" data-select-poster="${POSTER_WORKS[(pIdx + 1) % POSTER_WORKS.length].id}">
-              다음 포스터 →
-            </button>
-          </div>
-        </div>
-
-        ${!showAllSlides ? `
-          <div class="proposal-chapters" role="tablist">
-            ${p.slides.map((sl, i) => `
-              <button class="chapter-pill${i === activeSlideIdx ? ' active' : ''}" data-poster-slide="${i}">
-                ${sl.num} · ${esc(sl.chapter)}
-              </button>
-            `).join('')}
-          </div>
-          ${renderSlideHTML(slide)}
-          <div class="proposal-foot">
-            <div class="proposal-pager">
-              <button class="stage-nav-btn" id="prevSlideBtn">← 이전 장</button>
-              <span class="proposal-counter">${String(activeSlideIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span>
-              <button class="stage-nav-btn" id="nextSlideBtn">다음 장 →</button>
-            </div>
-            <button class="pill-btn pill-btn--glass" data-deck="posters_full" data-idx="${pIdx}">
-              <span>완성 포스터 크게 보기 🔍</span>
-            </button>
-          </div>
-        ` : `
-          ${p.slides.map(renderSlideHTML).join('')}
-        `}
-      </div>
-    `;
-
-    const allBtn = document.getElementById('toggleAllSlidesBtn');
-    if (allBtn) {
-      allBtn.addEventListener('click', () => {
-        showAllSlides = !showAllSlides;
-        renderPosterStage();
-      });
-    }
-    const prevS = document.getElementById('prevSlideBtn');
-    const nextS = document.getElementById('nextSlideBtn');
-    if (prevS) prevS.addEventListener('click', () => { activeSlideIdx = (activeSlideIdx - 1 + total) % total; renderPosterStage(); });
-    if (nextS) nextS.addEventListener('click', () => { activeSlideIdx = (activeSlideIdx + 1) % total; renderPosterStage(); });
-  }
-
-  /* Interactive 10-Fold Holographic Kaleidoscope Background (Mouse + Scroll Reactive) */
-  function initKaleidoscopeCanvas() {
-    const canvas = document.getElementById('kaleidCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
-    let scrollRot = 0;
-
-    function resize() {
-      const parent = canvas.parentElement;
-      if (!parent) return;
-      const r = parent.getBoundingClientRect();
-      if (r.width < 10 || r.height < 10) return;
-      W = r.width; H = r.height;
-      canvas.width = Math.floor(W * dpr);
-      canvas.height = Math.floor(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    kaleidResizeFn = resize;
-    resize();
-    window.addEventListener('resize', resize);
-
-    window.addEventListener('mousemove', e => {
-      tx = e.clientX / Math.max(1, window.innerWidth);
-      ty = e.clientY / Math.max(1, window.innerHeight);
-    }, { passive: true });
-
-    window.addEventListener('scroll', () => {
-      scrollRot = (window.scrollY * 0.00045);
-    }, { passive: true });
-
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let t = 0;
-
-    function drawWedge(radius, phase, mX, mY) {
-      // Crystal petal arcs & faceted kaleidoscope mirrors inside one wedge (mirrored 10x)
-      const shapes = [
-        { r: radius * (0.22 + mX * 0.08), a: phase * 0.8 + mY * 0.9, rx: radius * 0.14, ry: radius * 0.055, color: 'rgba(167, 240, 196, 0.42)' },
-        { r: radius * (0.40 + mY * 0.08), a: -phase * 0.6 + mX * 1.1, rx: radius * 0.20, ry: radius * 0.07, color: 'rgba(166, 221, 248, 0.36)' },
-        { r: radius * (0.58 - mX * 0.07), a: phase * 0.5 - mY * 0.8, rx: radius * 0.24, ry: radius * 0.08, color: 'rgba(223, 178, 242, 0.38)' },
-        { r: radius * (0.76 + mY * 0.05), a: -phase * 0.35 + mX * 0.7, rx: radius * 0.18, ry: radius * 0.06, color: 'rgba(236, 239, 244, 0.28)' }
-      ];
-
-      shapes.forEach((s, idx) => {
-        const px = Math.cos(s.a * 0.35) * s.r;
-        const py = Math.sin(s.a * 0.35) * s.r * 0.55;
-
-        // Faceted diamond / petal stroke
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(s.a + idx * 0.4);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, s.rx, s.ry, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = s.color;
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
-
-        // Inner crystal facet line
-        ctx.beginPath();
-        ctx.moveTo(-s.rx, 0);
-        ctx.lineTo(0, -s.ry * 0.9);
-        ctx.lineTo(s.rx, 0);
-        ctx.lineTo(0, s.ry * 0.9);
-        ctx.closePath();
-        ctx.fillStyle = s.color.replace(/0\.\d+\)/, '0.07)');
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      // Radial silver mirror axis hairline
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(radius * 0.92, 0);
-      ctx.strokeStyle = 'rgba(236, 239, 244, 0.14)';
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-    }
-
-    function renderKaleid() {
-      requestAnimationFrame(renderKaleid);
-      if (activeMode !== 'poster' || W < 10) return;
-
-      t += reduced ? 0.0008 : 0.0045;
-      mx += (tx - mx) * 0.05;
-      my += (ty - my) * 0.05;
-
-      ctx.clearRect(0, 0, W, H);
-      const cx = W * 0.5 + (mx - 0.5) * 36;
-      const cy = H * 0.42 + (my - 0.5) * 28;
-      const radius = Math.hypot(W, H) * 0.54;
-
-      // Soft central iridescent prism aura
-      const aura = ctx.createRadialGradient(cx, cy, radius * 0.04, cx, cy, radius * 0.82);
-      aura.addColorStop(0, 'rgba(167, 240, 196, 0.14)');
-      aura.addColorStop(0.38, 'rgba(166, 221, 248, 0.08)');
-      aura.addColorStop(0.7, 'rgba(223, 178, 242, 0.07)');
-      aura.addColorStop(1, 'rgba(7, 9, 9, 0)');
-      ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, W, H);
-
-      // 10-fold mirrored symmetry (5 pairs)
-      const segments = 10;
-      const slice = (Math.PI * 2) / segments;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(t * 0.14 + scrollRot + (mx - 0.5) * 0.22);
-      for (let i = 0; i < segments; i++) {
-        ctx.save();
-        ctx.rotate(i * slice);
-        if (i % 2 === 1) ctx.scale(1, -1);
-        drawWedge(radius, t, mx, my);
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-    requestAnimationFrame(renderKaleid);
-  }
-
-  function initModeAndPosterEvents() {
-    document.addEventListener('click', e => {
-      const mBtn = e.target.closest('[data-switch-mode]');
-      if (mBtn) {
-        setPortfolioMode(mBtn.dataset.switchMode, mBtn.dataset.scrollTo || null);
-        return;
-      }
-      const pBtn = e.target.closest('[data-select-poster]');
-      if (pBtn) {
-        selectedPosterId = pBtn.dataset.selectPoster;
-        activeSlideIdx = 0;
-        showAllSlides = false;
-        renderPosterShowcase();
-        renderPosterStage();
-        const st = document.getElementById('posterStage');
-        if (st) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-      const sBtn = e.target.closest('[data-poster-slide]');
-      if (sBtn) {
-        activeSlideIdx = Number(sBtn.dataset.posterSlide);
-        renderPosterStage();
-      }
-    });
-  }
-
-  /* ========================================================================
      INIT
      ======================================================================== */
-  initSocialCopy();
-  initPearlHoloCanvas();
-  renderPanelGrid();
+  initGenerativeVoid();
+  initVinylCrateCarousel();
   renderActiveStage();
   renderPosterShowcase();
   renderPosterStage();
-  initKaleidoscopeCanvas();
-  initSelectors();
-  initModeAndPosterEvents();
   initLightbox();
 })();
