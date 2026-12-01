@@ -329,7 +329,7 @@
   function buildWorkFrames(work, targetCount) {
     if (work.hdSheet) {
       const hs = work.hdSheet;
-      return hs.frames.map((f, i) => {
+      const base = hs.frames.map((f, i) => {
         const col = i % hs.cols;
         const row = Math.floor(i / hs.cols);
         const bx = (col / (hs.cols - 1)) * 100;
@@ -345,6 +345,17 @@
           cap: `${String(i + 1).padStart(2, '0')} · ${f.cap}`
         };
       });
+      const extras = (hs.extraFrames || []).map((f, ei) => ({
+        type: 'sprite',
+        file: f.file,
+        bgSize: f.bgSize,
+        bgPos: f.bgPos,
+        isShorts: false,
+        sec: f.sec,
+        tc: f.tc,
+        cap: `${String(base.length + ei + 1).padStart(2, '0')} · ${f.cap}`
+      }));
+      return base.concat(extras);
     }
 
     const m = SB_MANIFEST[work.id];
@@ -668,7 +679,7 @@
          </div>`;
 
     const densityHTML = isHD
-      ? `<span class="sheet-live" id="stageLiveTc">24F HD STORYBOARD · 프레임에 마우스를 올려 보세요</span>`
+      ? `<span class="sheet-live" id="stageLiveTc">${frames.length}F HD STORYBOARD · 엔딩 텍스트 모션 포함 · 프레임에 마우스를 올려 보세요</span>`
       : `
         <span class="sheet-live" id="stageLiveTc">프레임 클릭 시 확대 &amp; 해당 구간부터 재생</span>
         <div class="density-pills" role="group" aria-label="프레임 밀도">
@@ -713,6 +724,11 @@
               <a class="pill-btn pill-btn--glass" href="${w.url}" target="_blank" rel="noopener noreferrer">
                 <span>YouTube ↗</span>
               </a>
+              ${w.shortsUrl ? `
+                <a class="pill-btn pill-btn--glass" href="${w.shortsUrl}" target="_blank" rel="noopener noreferrer">
+                  <span>${esc(w.shortsLabel || '숏츠 버전 ↗')}</span>
+                </a>
+              ` : ''}
             </div>
           </div>
           ${previewHTML}

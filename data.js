@@ -117,15 +117,17 @@ const ALL_WORKS = [
     titleKo: '속도와 시간',
     titleEn: 'Lamborghini Revuelto × Richard Mille',
     oneLine: '자동차의 주행과 기계식 시계의 무브먼트를 하나의 프레임으로 엮은 가상 브랜드 콜라보 필름',
-    duration: '00:41',
+    duration: '00:43',
     ratio: '16:9',
-    specs: '1920 × 1080 · 29.97fps · 52 Shots',
-    date: '2026.11.25',
+    specs: '1920 × 1080 · 29.97fps · 수정본 (V12-01 REVUELTO)',
+    date: '2026.11.27',
     url: 'https://youtu.be/uzfW2kNZpC0',
+    shortsUrl: 'https://youtube.com/shorts/oDVhLgDVUHs',
+    shortsLabel: '숏츠 버전 (9:16) ↗',
     thumb: 'assets/lamborghini/img_01.jpg',
     secondaryThumb: 'assets/lamborghini/img_02.jpg',
     tools: ['Blender 3D', 'AI Product Design', 'Premiere Pro', 'Suno AI', 'ElevenLabs'],
-    summary: '아방가르드한 조형미와 람보르기니의 날카로운 차체 곡선, 리차드 밀의 정밀 기계공학을 결합한 가상 콜라보레이션 콘셉트 필름입니다. 부산 광안대교 야경을 무대로 차량의 Y자 주간주행등과 시계의 V자 브리지, 바퀴와 밸런스 휠, 교량 사선과 시계 분침을 정교하게 매치 컷으로 연결했습니다.',
+    summary: '아방가르드한 조형미와 람보르기니의 날카로운 차체 곡선, 리차드 밀의 정밀 기계공학을 결합한 가상 콜라보레이션 콘셉트 필름입니다. 부산 광안대교 야경을 무대로 차량의 Y자 주간주행등과 시계의 V자 브리지, 교량 사선과 시계 분침을 매치 컷으로 연결했으며, 최종 수정본 엔딩에 콜라보 타이틀(LAMBORGHINI REVUELTO × RICHARD MILLE)과 시계 모델명(V12-01 REVUELTO) 텍스트 모션을 추가해 완성도를 높였습니다.',
     hdSheet: {
       file: 'assets/sheets/uzfW2kNZpC0_hd_sheet.jpg',
       cols: 4,
@@ -155,6 +157,12 @@ const ALL_WORKS = [
         { tc: '00:32.67', sec: 32, cap: '해안 도시 야경 · 레부엘토 측면' },
         { tc: '00:37.10', sec: 37, cap: '도시 고가도로 원경 풀백' },
         { tc: '00:38.77', sec: 38, cap: '골드 방패 엔딩 턴' }
+      ],
+      extraFrames: [
+        { file: 'assets/sb/uzfW2kNZpC0/M4.webp', bgSize: '300% 300%', bgPos: '100% 0%', tc: '00:37.87', sec: 37, cap: 'R-12 시계 정면 점등' },
+        { file: 'assets/sb/uzfW2kNZpC0/M4.webp', bgSize: '300% 300%', bgPos: '0% 50%', tc: '00:39.00', sec: 39, cap: '실버 방패 엠블럼 엔딩' },
+        { file: 'assets/sb/uzfW2kNZpC0/M4.webp', bgSize: '300% 300%', bgPos: '100% 50%', tc: '00:41.00', sec: 41, cap: 'LAMBORGHINI REVUELTO × RICHARD MILLE (콜라보 모션)' },
+        { file: 'assets/sb/uzfW2kNZpC0/M4.webp', bgSize: '300% 300%', bgPos: '0% 100%', tc: '00:42.00', sec: 42, cap: 'V12-01 REVUELTO (시계명 텍스트 모션)' }
       ]
     },
     storyType: 'lamborghini',
