@@ -812,6 +812,25 @@
         <div class="lyrics-grid">
           ${w.lyrics.map(ly => `<div class="lyric-card"><small>${esc(ly.section)}</small><p class="en">${esc(ly.en)}</p><p class="ko">${esc(ly.ko)}</p></div>`).join('')}
         </div>
+        ${w.commentary ? `
+          <p class="sub-heading">DIRECTOR'S COMMENTARY · 작품 해설본 영상</p>
+          <a class="commentary-card" href="${w.commentary.url}" target="_blank" rel="noopener noreferrer">
+            <div class="commentary-card__thumb">
+              <img src="${w.commentary.thumb}" alt="${esc(w.commentary.title)}" loading="lazy">
+              <span class="commentary-card__badge">${esc(w.commentary.badge)}</span>
+              <span class="commentary-card__play">▶ YouTube ↗</span>
+            </div>
+            <div class="commentary-card__body">
+              <small>${esc(w.commentary.kicker)}</small>
+              <h4>${esc(w.commentary.title)}</h4>
+              <p>${esc(w.commentary.desc)}</p>
+              <span class="pill-btn pill-btn--holo commentary-card__cta">
+                <span>해설본 영상 보러가기 ↗</span>
+                <span class="mono-sub">/ COMMENTARY</span>
+              </span>
+            </div>
+          </a>
+        ` : ''}
       `;
     }
 
@@ -905,6 +924,11 @@
               ${w.shortsUrl ? `
                 <a class="pill-btn pill-btn--ghost" href="${w.shortsUrl}" target="_blank" rel="noopener noreferrer">
                   <span>${esc(w.shortsLabel || '숏츠 버전 ↗')}</span>
+                </a>
+              ` : ''}
+              ${w.commentary ? `
+                <a class="pill-btn pill-btn--ghost" href="${w.commentary.url}" target="_blank" rel="noopener noreferrer">
+                  <span>해설본 영상 ↗</span>
                 </a>
               ` : ''}
             </div>

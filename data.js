@@ -305,6 +305,15 @@ const ALL_WORKS = [
     specs: 'Full Music Video · 318s · Original Lyrics & Music',
     date: '2026',
     url: 'https://youtu.be/gWruV46M3K0',
+    commentary: {
+      id: 'by856D2t0PY',
+      url: 'https://youtu.be/by856D2t0PY',
+      thumb: 'assets/thumbs/by856D2t0PY.jpg',
+      badge: 'COMMENTARY VER.',
+      kicker: "DIRECTOR'S COMMENTARY // 작품 해설본 영상",
+      title: '클리타임네스트라 — 신화적 상징 & 연출 해설본',
+      desc: '본편 뮤직비디오 속에 숨겨둔 그리스 신화적 장치와 상징(쌍둥이 별자리, 이피게네이아의 제단, 검은 튤립, 에리니에스 등) 및 장면별 연출 의도를 자막 해설과 함께 깊이 있게 풀어낸 해설본 영상입니다.'
+    },
     thumb: 'assets/legacy/clytemnestra_poster.jpg',
     poster: 'assets/legacy/clytemnestra_poster.jpg',
     defaultFrames: 16,
