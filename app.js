@@ -187,58 +187,116 @@
       }
     }
 
+    // Real Optical Photo Kaleidoscope Source (Uploaded Tendong Chef Cutout PNG)
+    const kaleidImg = new Image();
+    let kaleidReady = false;
+    kaleidImg.onload = () => { kaleidReady = true; };
+    kaleidImg.src = 'assets/posters/kaleid_source.png';
+
+    // Offscreen square buffer for crisp 10-fold clipped mirror reflections + hologram toning
+    const kSize = 760;
+    const kBuf = document.createElement('canvas');
+    kBuf.width = kSize;
+    kBuf.height = kSize;
+    const kctx = kBuf.getContext('2d');
+
     function drawKaleidoscope(t) {
-      const cx = W * 0.5 + (mx - 0.5) * 44;
-      const cy = H * 0.48 + (my - 0.5) * 32;
-      const radius = Math.hypot(W, H) * 0.52;
+      const cx = W * 0.5;
+      const cy = H * 0.5;
+      const drawSize = Math.min(Math.max(W, H) * 0.96, 1180);
 
-      const aura = ctx.createRadialGradient(cx, cy, radius * 0.04, cx, cy, radius * 0.85);
-      aura.addColorStop(0, 'rgba(167, 240, 196, 0.11)');
-      aura.addColorStop(0.4, 'rgba(166, 221, 248, 0.06)');
-      aura.addColorStop(0.75, 'rgba(223, 178, 242, 0.05)');
-      aura.addColorStop(1, 'rgba(3, 4, 5, 0)');
-      ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, W, H);
+      if (kaleidReady) {
+        const half = kSize * 0.5;
+        const R = half;
+        const segments = 10; // 5 mirrored wedge pairs = 10-fold optical mirror kaleidoscope
+        const slice = (Math.PI * 2) / segments;
+        const wedgeHalf = slice * 0.5 + 0.012; // tiny overlap eliminates hairline gaps
 
-      const segments = 10;
-      const slice = (Math.PI * 2) / segments;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(t * 0.12 + scrollY * 0.00045 + (mx - 0.5) * 0.24);
-      for (let i = 0; i < segments; i++) {
+        kctx.clearRect(0, 0, kSize, kSize);
+
+        // Image angle & pan driven directly by mouse angle + scroll + smooth drift
+        const imgAngle1 = t * 0.28 + (mx - 0.5) * 2.6 + scrollY * 0.0014;
+        const imgAngle2 = -t * 0.21 + (my - 0.5) * 2.2 - scrollY * 0.0011 + 1.05;
+        const panX = (mx - 0.5) * (R * 0.42) + Math.cos(t * 0.35) * (R * 0.14);
+        const panY = (my - 0.5) * (R * 0.42) + Math.sin(t * 0.29) * (R * 0.14);
+
+        const imgScale = (R * 1.18) / kaleidImg.width;
+        const iw = kaleidImg.width * imgScale;
+        const ih = kaleidImg.height * imgScale;
+
+        for (let i = 0; i < segments; i++) {
+          kctx.save();
+          kctx.translate(half, half);
+          kctx.rotate(i * slice);
+
+          // Exact triangular optical mirror wedge clip
+          kctx.beginPath();
+          kctx.moveTo(0, 0);
+          kctx.arc(0, 0, R, -wedgeHalf, wedgeHalf);
+          kctx.closePath();
+          kctx.clip();
+
+          // Alternate true mirror reflection on every odd slice
+          if (i % 2 === 1) kctx.scale(1, -1);
+
+          // Layer 1: Primary mirrored chef photograph inside the wedge (monochrome contrast)
+          kctx.save();
+          kctx.filter = 'grayscale(100%) contrast(1.14)';
+          kctx.translate(R * 0.44 + panX, panY);
+          kctx.rotate(imgAngle1);
+          kctx.globalAlpha = 0.92;
+          kctx.drawImage(kaleidImg, -iw * 0.5, -ih * 0.5, iw, ih);
+          kctx.restore();
+
+          // Layer 2: Secondary angled overlapping mirror reflection (prism depth)
+          kctx.save();
+          kctx.filter = 'grayscale(100%) contrast(1.14)';
+          kctx.translate(R * 0.62 - panX * 0.55, -panY * 0.65);
+          kctx.rotate(imgAngle2);
+          kctx.globalAlpha = 0.54;
+          kctx.drawImage(kaleidImg, -iw * 0.44, -ih * 0.44, iw * 0.88, ih * 0.88);
+          kctx.restore();
+
+          // Subtle physical mirror-edge glass sheen along the wedge seam
+          kctx.beginPath();
+          kctx.moveTo(0, 0);
+          kctx.lineTo(R, 0);
+          kctx.strokeStyle = 'rgba(236, 241, 246, 0.14)';
+          kctx.lineWidth = 0.9;
+          kctx.stroke();
+
+          kctx.restore();
+        }
+
+        // Apply holographic silver-mint-sky-lilac glass glaze ONLY onto drawn photo pixels (source-atop)
+        kctx.save();
+        kctx.globalCompositeOperation = 'source-atop';
+        const tintGrad = kctx.createLinearGradient(0, 0, kSize, kSize);
+        tintGrad.addColorStop(0.0, 'rgba(220, 230, 242, 0.36)');
+        tintGrad.addColorStop(0.32, 'rgba(167, 240, 196, 0.42)');
+        tintGrad.addColorStop(0.66, 'rgba(166, 221, 248, 0.38)');
+        tintGrad.addColorStop(1.0, 'rgba(223, 178, 242, 0.42)');
+        kctx.fillStyle = tintGrad;
+        kctx.fillRect(0, 0, kSize, kSize);
+
+        // Soft radial optical aperture mask so the kaleidoscope fades cleanly into obsidian void
+        kctx.globalCompositeOperation = 'destination-in';
+        const mask = kctx.createRadialGradient(half, half, R * 0.12, half, half, R * 0.98);
+        mask.addColorStop(0.0, 'rgba(0,0,0,1)');
+        mask.addColorStop(0.7, 'rgba(0,0,0,0.88)');
+        mask.addColorStop(1.0, 'rgba(0,0,0,0)');
+        kctx.fillStyle = mask;
+        kctx.fillRect(0, 0, kSize, kSize);
+        kctx.restore();
+
+        // Draw the optical kaleidoscope onto the main void canvas with subtle scroll rotation
         ctx.save();
-        ctx.rotate(i * slice);
-        if (i % 2 === 1) ctx.scale(1, -1);
-
-        const petals = [
-          { r: radius * (0.20 + mx * 0.08), a: t * 0.7 + my * 0.9, rx: radius * 0.13, ry: radius * 0.048, col: 'rgba(167, 240, 196, 0.28)' },
-          { r: radius * (0.38 + my * 0.08), a: -t * 0.55 + mx * 1.1, rx: radius * 0.19, ry: radius * 0.065, col: 'rgba(166, 221, 248, 0.24)' },
-          { r: radius * (0.56 - mx * 0.06), a: t * 0.45 - my * 0.8, rx: radius * 0.22, ry: radius * 0.072, col: 'rgba(223, 178, 242, 0.26)' },
-          { r: radius * (0.74 + my * 0.05), a: -t * 0.3 + mx * 0.6, rx: radius * 0.16, ry: radius * 0.052, col: 'rgba(236, 241, 246, 0.20)' }
-        ];
-        petals.forEach((p, idx) => {
-          const px = Math.cos(p.a * 0.35) * p.r;
-          const py = Math.sin(p.a * 0.35) * p.r * 0.55;
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate(p.a + idx * 0.4);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = p.col;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-          ctx.restore();
-        });
-
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(radius * 0.9, 0);
-        ctx.strokeStyle = 'rgba(236, 241, 246, 0.07)';
-        ctx.lineWidth = 0.7;
-        ctx.stroke();
+        ctx.translate(cx, cy);
+        ctx.rotate(scrollY * 0.00045 + (mx - 0.5) * 0.16);
+        ctx.globalAlpha = 0.42;
+        ctx.drawImage(kBuf, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
         ctx.restore();
       }
-      ctx.restore();
     }
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
