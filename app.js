@@ -1022,12 +1022,18 @@
     const vh = document.getElementById('viewVideoHero');
     const vd = document.getElementById('viewVideoDetail');
     const vp = document.getElementById('viewPoster');
+    const va = document.getElementById('viewAbout');
     const wm = document.getElementById('whisperMode');
 
     if (vh) vh.classList.toggle('active', mode === 'video');
     if (vd) vd.classList.toggle('active', mode === 'video');
     if (vp) vp.classList.toggle('active', mode === 'poster');
-    if (wm) wm.innerHTML = mode === 'poster' ? 'MODE // <b>POSTER KALEIDOSCOPE</b>' : 'MODE // <b>VIDEO 3D RING</b>';
+    if (va) va.classList.toggle('active', mode === 'about');
+    if (wm) {
+      if (mode === 'poster') wm.innerHTML = 'MODE // <b>POSTER KALEIDOSCOPE</b>';
+      else if (mode === 'about') wm.innerHTML = 'MODE // <b>ABOUT &amp; PROCESS</b>';
+      else wm.innerHTML = 'MODE // <b>VIDEO 3D RING</b>';
+    }
   }
 
   function renderPosterShowcase() {
