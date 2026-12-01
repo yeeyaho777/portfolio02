@@ -187,113 +187,186 @@
       }
     }
 
-    // Real Optical Photo Kaleidoscope Source (Uploaded Tendong Chef Cutout PNG)
+    // Real Optical Halftone Photo Kaleidoscope Source
+    // Pre-converts uploaded image into a high-contrast graphic HALFTONE dot screen texture once on load!
     const kaleidImg = new Image();
-    let kaleidReady = false;
-    kaleidImg.onload = () => { kaleidReady = true; };
+    let halftoneTex = null;
+
+    function buildHalftoneTexture(img) {
+      const tw = 640;
+      const th = Math.round(tw * (img.height / img.width));
+      const sample = document.createElement('canvas');
+      sample.width = tw;
+      sample.height = th;
+      const sctx = sample.getContext('2d', { willReadFrequently: true });
+      sctx.drawImage(img, 0, 0, tw, th);
+      const pixels = sctx.getImageData(0, 0, tw, th).data;
+
+      const out = document.createElement('canvas');
+      out.width = tw;
+      out.height = th;
+      const octx = out.getContext('2d');
+
+      // Graphic printmaker halftone dot screen (angled 28° organic dot raster + crisp dark-toned contrast)
+      const step = 6;
+      for (let y = 0; y < th; y += step) {
+        const rowShift = ((y / step) % 2) * (step * 0.5);
+        for (let x = 0; x < tw; x += step) {
+          const sx = Math.min(tw - 1, Math.floor(x + rowShift));
+          const idx = (y * tw + sx) * 4;
+          const a = pixels[idx + 3] / 255;
+          if (a < 0.15) continue;
+          const lum = (pixels[idx] * 0.299 + pixels[idx + 1] * 0.587 + pixels[idx + 2] * 0.114) / 255;
+          // Boost contrast so dramatic light/shadow folds become crisp abstract halftone contours
+          const c = Math.max(0, Math.min(1, (lum - 0.14) * 1.32));
+          const rad = Math.pow(c, 0.85) * (step * 0.56);
+          if (rad < 0.55) continue;
+          octx.fillStyle = `rgba(242, 246, 250, ${(0.22 + c * 0.78) * a})`;
+          octx.beginPath();
+          octx.arc(x + rowShift, y, rad, 0, Math.PI * 2);
+          octx.fill();
+        }
+      }
+      return out;
+    }
+
+    kaleidImg.onload = () => { halftoneTex = buildHalftoneTexture(kaleidImg); };
     kaleidImg.src = 'assets/posters/kaleid_source.png';
 
-    // Offscreen square buffer for crisp 10-fold clipped mirror reflections + hologram toning
-    const kSize = 760;
+    // Offscreen square buffer for complex 3-tier multi-angle optical mirror kaleidoscope
+    const kSize = 800;
     const kBuf = document.createElement('canvas');
     kBuf.width = kSize;
     kBuf.height = kSize;
     const kctx = kBuf.getContext('2d');
 
+    function drawMirrorRing(ctx2d, tex, cx, cy, R, segments, baseRot, imgAng1, imgAng2, panX, panY, zoom, alpha) {
+      const slice = (Math.PI * 2) / segments;
+      const wedgeHalf = slice * 0.5 + 0.014;
+      const iw = tex.width * zoom;
+      const ih = tex.height * zoom;
+
+      ctx2d.save();
+      ctx2d.translate(cx, cy);
+      ctx2d.rotate(baseRot);
+
+      // Clip entire tier to crisp geometric aperture
+      ctx2d.beginPath();
+      ctx2d.arc(0, 0, R, 0, Math.PI * 2);
+      ctx2d.closePath();
+      ctx2d.clip();
+
+      for (let i = 0; i < segments; i++) {
+        ctx2d.save();
+        ctx2d.rotate(i * slice);
+
+        // Narrow optical mirror wedge clip
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, 0);
+        ctx2d.arc(0, 0, R, -wedgeHalf, wedgeHalf);
+        ctx2d.closePath();
+        ctx2d.clip();
+
+        // Alternate optical mirror flip
+        if (i % 2 === 1) ctx2d.scale(1, -1);
+
+        // Deeply zoomed Layer A (abstracted halftone folds — unrecognizable original!)
+        ctx2d.save();
+        ctx2d.translate(R * 0.28 + panX, panY);
+        ctx2d.rotate(imgAng1);
+        ctx2d.globalAlpha = alpha;
+        ctx2d.drawImage(tex, -iw * 0.5, -ih * 0.5, iw, ih);
+        ctx2d.restore();
+
+        // Deeply zoomed counter-angled Layer B (sculptural prism interference)
+        ctx2d.save();
+        ctx2d.translate(R * 0.52 - panX * 0.7, -panY * 0.8);
+        ctx2d.rotate(imgAng2);
+        ctx2d.globalAlpha = alpha * 0.65;
+        ctx2d.drawImage(tex, -iw * 0.58, -ih * 0.58, iw * 1.16, ih * 1.16);
+        ctx2d.restore();
+
+        // Fine crystalline mirror seam line
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, 0);
+        ctx2d.lineTo(R, 0);
+        ctx2d.strokeStyle = 'rgba(236, 241, 246, 0.09)';
+        ctx2d.lineWidth = 0.7;
+        ctx2d.stroke();
+
+        ctx2d.restore();
+      }
+      ctx2d.restore();
+    }
+
     function drawKaleidoscope(t) {
       const cx = W * 0.5;
       const cy = H * 0.5;
-      const drawSize = Math.min(Math.max(W, H) * 0.96, 1180);
+      const drawSize = Math.min(Math.max(W, H) * 1.04, 1280);
 
-      if (kaleidReady) {
+      if (halftoneTex) {
         const half = kSize * 0.5;
         const R = half;
-        const segments = 10; // 5 mirrored wedge pairs = 10-fold optical mirror kaleidoscope
-        const slice = (Math.PI * 2) / segments;
-        const wedgeHalf = slice * 0.5 + 0.012; // tiny overlap eliminates hairline gaps
-
         kctx.clearRect(0, 0, kSize, kSize);
 
-        // Image angle & pan driven directly by mouse angle + scroll + smooth drift
-        const imgAngle1 = t * 0.28 + (mx - 0.5) * 2.6 + scrollY * 0.0014;
-        const imgAngle2 = -t * 0.21 + (my - 0.5) * 2.2 - scrollY * 0.0011 + 1.05;
-        const panX = (mx - 0.5) * (R * 0.42) + Math.cos(t * 0.35) * (R * 0.14);
-        const panY = (my - 0.5) * (R * 0.42) + Math.sin(t * 0.29) * (R * 0.14);
+        // Mouse angle + scroll drive multi-harmonic mirror rotation & deep texture pan
+        const a1 = t * 0.22 + (mx - 0.5) * 3.1 + scrollY * 0.0016;
+        const a2 = -t * 0.17 + (my - 0.5) * 2.8 - scrollY * 0.0013 + 1.4;
+        const pX = (mx - 0.5) * (R * 0.68) + Math.cos(t * 0.31) * (R * 0.22);
+        const pY = (my - 0.5) * (R * 0.68) + Math.sin(t * 0.27) * (R * 0.22);
 
-        const imgScale = (R * 1.18) / kaleidImg.width;
-        const iw = kaleidImg.width * imgScale;
-        const ih = kaleidImg.height * imgScale;
+        // Tier 1: Outer 16-fold narrow mirror rosette (deep 2.6x zoom into halftone texture)
+        drawMirrorRing(kctx, halftoneTex, half, half, R, 16,
+          t * 0.06 + scrollY * 0.0004, a1, a2, pX, pY, 2.55, 0.92);
 
-        for (let i = 0; i < segments; i++) {
-          kctx.save();
-          kctx.translate(half, half);
-          kctx.rotate(i * slice);
+        // Tier 2: Mid 12-fold counter-rotating prism ring (3.1x zoom, intersecting angles!)
+        kctx.save();
+        kctx.globalCompositeOperation = 'screen';
+        drawMirrorRing(kctx, halftoneTex, half, half, R * 0.64, 12,
+          -t * 0.09 - scrollY * 0.0006 + (mx - 0.5) * 0.5, a2 * 1.15, -a1 * 0.9, -pY * 0.85, pX * 0.85, 3.1, 0.72);
 
-          // Exact triangular optical mirror wedge clip
+        // Tier 3: Inner 8-fold diamond prism core (3.6x extreme macro halftone sculpture)
+        drawMirrorRing(kctx, halftoneTex, half, half, R * 0.32, 8,
+          t * 0.14 + (my - 0.5) * 0.8, -a1 * 1.35 + 0.7, a2 * 1.25, pX * 0.55, -pY * 0.55, 3.6, 0.82);
+        kctx.restore();
+
+        // Delicate concentric geometric facet rings marking the 3 optical mirror chambers
+        kctx.save();
+        kctx.strokeStyle = 'rgba(236, 241, 246, 0.12)';
+        kctx.lineWidth = 0.8;
+        [R * 0.32, R * 0.64, R * 0.94].forEach(rad => {
           kctx.beginPath();
-          kctx.moveTo(0, 0);
-          kctx.arc(0, 0, R, -wedgeHalf, wedgeHalf);
-          kctx.closePath();
-          kctx.clip();
-
-          // Alternate true mirror reflection on every odd slice
-          if (i % 2 === 1) kctx.scale(1, -1);
-
-          // Layer 1: Primary mirrored chef photograph inside the wedge (monochrome contrast)
-          kctx.save();
-          kctx.filter = 'grayscale(100%) contrast(1.14)';
-          kctx.translate(R * 0.44 + panX, panY);
-          kctx.rotate(imgAngle1);
-          kctx.globalAlpha = 0.92;
-          kctx.drawImage(kaleidImg, -iw * 0.5, -ih * 0.5, iw, ih);
-          kctx.restore();
-
-          // Layer 2: Secondary angled overlapping mirror reflection (prism depth)
-          kctx.save();
-          kctx.filter = 'grayscale(100%) contrast(1.14)';
-          kctx.translate(R * 0.62 - panX * 0.55, -panY * 0.65);
-          kctx.rotate(imgAngle2);
-          kctx.globalAlpha = 0.54;
-          kctx.drawImage(kaleidImg, -iw * 0.44, -ih * 0.44, iw * 0.88, ih * 0.88);
-          kctx.restore();
-
-          // Subtle physical mirror-edge glass sheen along the wedge seam
-          kctx.beginPath();
-          kctx.moveTo(0, 0);
-          kctx.lineTo(R, 0);
-          kctx.strokeStyle = 'rgba(236, 241, 246, 0.14)';
-          kctx.lineWidth = 0.9;
+          kctx.arc(half, half, rad, 0, Math.PI * 2);
           kctx.stroke();
+        });
+        kctx.restore();
 
-          kctx.restore();
-        }
-
-        // Apply holographic silver-mint-sky-lilac glass glaze ONLY onto drawn photo pixels (source-atop)
+        // Holographic silver-mint-sky-pink/lilac glaze ONLY onto halftone dots (source-atop)
         kctx.save();
         kctx.globalCompositeOperation = 'source-atop';
         const tintGrad = kctx.createLinearGradient(0, 0, kSize, kSize);
-        tintGrad.addColorStop(0.0, 'rgba(220, 230, 242, 0.36)');
-        tintGrad.addColorStop(0.32, 'rgba(167, 240, 196, 0.42)');
-        tintGrad.addColorStop(0.66, 'rgba(166, 221, 248, 0.38)');
-        tintGrad.addColorStop(1.0, 'rgba(223, 178, 242, 0.42)');
+        tintGrad.addColorStop(0.0, 'rgba(236, 241, 246, 0.82)');
+        tintGrad.addColorStop(0.32, 'rgba(167, 240, 196, 0.88)');
+        tintGrad.addColorStop(0.65, 'rgba(166, 221, 248, 0.86)');
+        tintGrad.addColorStop(1.0, 'rgba(223, 178, 242, 0.90)');
         kctx.fillStyle = tintGrad;
         kctx.fillRect(0, 0, kSize, kSize);
 
-        // Soft radial optical aperture mask so the kaleidoscope fades cleanly into obsidian void
+        // Smooth radial optical aperture vignette
         kctx.globalCompositeOperation = 'destination-in';
-        const mask = kctx.createRadialGradient(half, half, R * 0.12, half, half, R * 0.98);
+        const mask = kctx.createRadialGradient(half, half, R * 0.1, half, half, R * 0.98);
         mask.addColorStop(0.0, 'rgba(0,0,0,1)');
-        mask.addColorStop(0.7, 'rgba(0,0,0,0.88)');
+        mask.addColorStop(0.66, 'rgba(0,0,0,0.88)');
         mask.addColorStop(1.0, 'rgba(0,0,0,0)');
         kctx.fillStyle = mask;
         kctx.fillRect(0, 0, kSize, kSize);
         kctx.restore();
 
-        // Draw the optical kaleidoscope onto the main void canvas with subtle scroll rotation
+        // Composite onto obsidian void canvas
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(scrollY * 0.00045 + (mx - 0.5) * 0.16);
-        ctx.globalAlpha = 0.42;
+        ctx.rotate(scrollY * 0.00035 + (mx - 0.5) * 0.14);
+        ctx.globalAlpha = 0.48;
         ctx.drawImage(kBuf, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
         ctx.restore();
       }
