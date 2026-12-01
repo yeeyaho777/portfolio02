@@ -104,6 +104,31 @@ const SB_MANIFEST = {
       { idx: 2, file: 'assets/sb/R-GVuRjFY6A/M2.webp', cols: 3, rows: 3 },
       { idx: 3, file: 'assets/sb/R-GVuRjFY6A/M3.webp', cols: 3, rows: 3 }
     ]
+  },
+  Q98UEgrb4aI: {
+    fw: 101, fh: 180, intervalMs: 1000, lengthSec: 52, isShorts: true, totalFrames: 54,
+    startFrame: 1, maxFrame: 51,
+    sheets: [
+      { idx: 0, file: 'assets/sb/Q98UEgrb4aI/M0.webp', cols: 3, rows: 3 },
+      { idx: 1, file: 'assets/sb/Q98UEgrb4aI/M1.webp', cols: 3, rows: 3 },
+      { idx: 2, file: 'assets/sb/Q98UEgrb4aI/M2.webp', cols: 3, rows: 3 },
+      { idx: 3, file: 'assets/sb/Q98UEgrb4aI/M3.webp', cols: 3, rows: 3 },
+      { idx: 4, file: 'assets/sb/Q98UEgrb4aI/M4.webp', cols: 3, rows: 3 },
+      { idx: 5, file: 'assets/sb/Q98UEgrb4aI/M5.webp', cols: 3, rows: 3 }
+    ]
+  },
+  IzIlFDOFF5U: {
+    fw: 101, fh: 180, intervalMs: 1000, lengthSec: 58, isShorts: true, totalFrames: 59,
+    startFrame: 1, maxFrame: 56,
+    sheets: [
+      { idx: 0, file: 'assets/sb/IzIlFDOFF5U/M0.webp', cols: 3, rows: 3 },
+      { idx: 1, file: 'assets/sb/IzIlFDOFF5U/M1.webp', cols: 3, rows: 3 },
+      { idx: 2, file: 'assets/sb/IzIlFDOFF5U/M2.webp', cols: 3, rows: 3 },
+      { idx: 3, file: 'assets/sb/IzIlFDOFF5U/M3.webp', cols: 3, rows: 3 },
+      { idx: 4, file: 'assets/sb/IzIlFDOFF5U/M4.webp', cols: 3, rows: 3 },
+      { idx: 5, file: 'assets/sb/IzIlFDOFF5U/M5.webp', cols: 3, rows: 3 },
+      { idx: 6, file: 'assets/sb/IzIlFDOFF5U/M6.webp', cols: 3, rows: 2 }
+    ]
   }
 };
 
@@ -433,6 +458,57 @@ const ALL_WORKS = [
     storyPoints: [
       { label: 'AI 캐릭터 디렉팅', title: '자연스러운 표정·제스처 연기 제어', body: '면접/발표 상황의 당황스러운 표정과 손동작을 과장 없이 살려 시청자가 실제 인물 영상처럼 자연스럽게 몰입하도록 연출했습니다.' },
       { label: '초압축 호흡', title: '30초 이내 완결되는 임팩트 구조', body: '불필요한 도입을 과감히 생략하고 상황 제시 → 공감 → 솔루션 제시로 직선 연결해 완시청률을 높이는 구조로 편집했습니다.' }
+    ]
+  },
+  {
+    index: '09',
+    id: 'Q98UEgrb4aI',
+    category: 'shorts',
+    catLabel: 'AI 막장드라마 숏츠 · 9:16',
+    titleKo: '상속자가 고양이인데 뭔가 잘못됐다 1편',
+    titleEn: 'The Heir Is a Cat — Ep.01 (AI Makjang Shorts)',
+    oneLine: '전 재산을 반려묘 미미에게 상속한다는 유언장 낭독과 함께 터지는 재벌가 AI 막장드라마 1편',
+    duration: '00:52',
+    ratio: '9:16',
+    specs: 'Vertical 9:16 · AI Drama Series Ep.01',
+    date: '2026',
+    url: 'https://youtube.com/shorts/Q98UEgrb4aI',
+    thumb: 'assets/thumbs/Q98UEgrb4aI.jpg',
+    defaultFrames: 12,
+    fullFrames: 24,
+    gridCols: 6,
+    tools: ['AI Character Consistency', 'Story Directing', 'Voice & SFX', 'Premiere Pro'],
+    summary: '회장의 유언장 낭독 자리에서 “전 재산은 반려묘 미미를 위한 신탁에 귀속한다”는 선언이 떨어지며 시작되는 AI 막장드라마 숏츠 1편입니다. 경악하는 재벌가 인물들의 클로즈업 리액션과 네온 로봇 집사, 차회 예고 떡밥(“회장님 아들은 둘이셨죠?!”)까지 52초 안에 숨 가쁘게 압축했습니다.',
+    storyType: 'standard',
+    storyPoints: [
+      { label: '장르 패러디 연출', title: 'K-막장 문법 × AI 판타지 설정', body: '유언장 봉인 개봉, 대리석 대저택 회의실, 경악 리액션 줌인 등 한국 막장드라마 특유의 리듬에 ‘고양이 상속자 & 로봇 집사’라는 기발한 설정을 결합했습니다.' },
+      { label: '캐릭터 일관성', title: '다인원 재벌가 캐릭터 톤 유지', body: '변호사·장남·가족 구성원·로봇 집사까지 여러 등장인물의 외형과 대저택 조명 톤을 컷마다 일관되게 유지해 몰입감을 높였습니다.' },
+      { label: '시리즈 훅', title: '차회 예고까지 설계한 숏폼 완결성', body: '마지막 7초에 화려한 타이틀 로고와 충격적인 출생의 비밀 예고를 배치해 자연스럽게 2편 시청으로 이어지게 구성했습니다.' }
+    ]
+  },
+  {
+    index: '10',
+    id: 'IzIlFDOFF5U',
+    category: 'shorts',
+    catLabel: 'AI 막장드라마 숏츠 · 9:16',
+    titleKo: '상속자가 고양이인데 뭔가 잘못됐다 2편',
+    titleEn: 'The Heir Is a Cat — Ep.02 (AI Makjang Shorts)',
+    oneLine: '출생의 비밀과 끝나지 않는 콩가루 반전이 연쇄 폭발하는 AI 막장드라마 2편',
+    duration: '00:58',
+    ratio: '9:16',
+    specs: 'Vertical 9:16 · AI Drama Series Ep.02',
+    date: '2026',
+    url: 'https://youtube.com/shorts/IzIlFDOFF5U',
+    thumb: 'assets/thumbs/IzIlFDOFF5U.jpg',
+    defaultFrames: 12,
+    fullFrames: 24,
+    gridCols: 6,
+    tools: ['AI Drama Directing', 'Fast Cut Pacing', 'Subtitle Styling', 'Premiere Pro'],
+    summary: '1편의 차회 예고에서 던진 출생의 비밀이 본격적으로 폭발하는 AI 막장드라마 숏츠 2편입니다. 빠른 대사 티키타카, 극적인 표정 변화 클로즈업, 예능형·드라마형 자막 강약 조절로 58초 내내 긴장과 웃음을 동시에 끌어올렸습니다.',
+    storyType: 'standard',
+    storyPoints: [
+      { label: '템포 & 컷 리듬', title: '2초 단위 반전과 표정 리액션 커팅', body: '폭로 대사 직후 인물들의 경악 표정으로 즉각 전환하는 빠른 숏폼 템포로 이탈 없이 끝까지 보게 만드는 리듬을 구현했습니다.' },
+      { label: '자막 & 사운드 디자인', title: '대사 임팩트를 극대화하는 타이포 연출', body: '인물별 대사와 감정 강조 문구에 색·크기 대비를 주고, 막장 특유의 효과음과 긴장감 있는 BGM을 정밀 싱크해 코믹한 극적 몰입을 완성했습니다.' }
     ]
   }
 ];

@@ -868,7 +868,7 @@
       <div class="detail-frame">
         <div class="stage-topbar">
           <div class="stage-crumb">
-            <span class="idx-chip">SELECTED // ${w.index} OF 08</span>
+            <span class="idx-chip">SELECTED // ${w.index} OF ${String(ALL_WORKS.length).padStart(2, '0')}</span>
             <span>·</span>
             <span>${esc(w.catLabel)}</span>
             <span>·</span>
