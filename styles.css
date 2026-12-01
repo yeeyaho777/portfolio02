@@ -1204,6 +1204,257 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 /* ==========================================================================
+   INTERACTIVE MEDIA ART PORTRAIT INSTALLATIONS (ABOUT TAB)
+   ========================================================================== */
+.about-block--art {
+  border-top: 0;
+  padding-top: 0;
+}
+.media-art-diptych {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(24px, 3.6vw, 48px);
+  align-items: stretch;
+}
+.art-piece {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.art-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 42%, rgba(44, 24, 62, 0.28), rgba(4, 5, 7, 0.88) 72%);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.35s ease, box-shadow 0.45s var(--ease);
+}
+.art-stage:hover {
+  border-color: rgba(167, 240, 196, 0.42);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 42px rgba(223, 178, 242, 0.08);
+}
+.art-stage--vortex {
+  height: 640px;
+  min-height: 520px;
+  display: block;
+}
+.art-stage--vortex canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.art-stage--dolly {
+  height: 640px;
+  width: 100%;
+  max-width: 446px;
+  margin: 0 auto;
+  perspective: 1100px;
+  background: #140b20;
+}
+
+/* Viewfinder corners & quiet telemetry HUD */
+.art-hud-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: rgba(237, 241, 246, 0.86);
+  pointer-events: none;
+}
+.art-hud-top span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(3, 4, 5, 0.56);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.art-hud-top span:last-child {
+  color: var(--holo-mint);
+}
+.art-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0.42;
+  transition: opacity 0.3s ease;
+}
+.art-stage:hover .art-corner { opacity: 0.85; }
+.art-corner--tl { top: 8px; left: 8px; border-top: 1px solid var(--holo-silver); border-left: 1px solid var(--holo-silver); }
+.art-corner--tr { top: 8px; right: 8px; border-top: 1px solid var(--holo-silver); border-right: 1px solid var(--holo-silver); }
+.art-corner--bl { bottom: 8px; left: 8px; border-bottom: 1px solid var(--holo-silver); border-left: 1px solid var(--holo-silver); }
+.art-corner--br { bottom: 8px; right: 8px; border-bottom: 1px solid var(--holo-silver); border-right: 1px solid var(--holo-silver); }
+
+.art-hover-label {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%) translateY(6px);
+  z-index: 9;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(3, 4, 5, 0.78);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(167, 240, 196, 0.45);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--holo-silver);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s var(--ease);
+}
+.art-hover-label.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 2.5D Dolly Portrait World & Transparent Depth Planes */
+.dolly-world {
+  position: absolute;
+  inset: -6%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.dolly-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  will-change: transform, filter;
+  transform-origin: 52% 44%;
+}
+.dolly-layer--bg      { z-index: 1; }
+.dolly-layer--posters { z-index: 2; }
+.dolly-layer--scripts { z-index: 3; }
+.dolly-layer--shelf   { z-index: 4; }
+.dolly-layer--clapper { z-index: 5; }
+.dolly-layer--subject { z-index: 6; }
+
+.dolly-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.42;
+  background: radial-gradient(
+    circle at var(--sx, 50%) var(--sy, 38%),
+    rgba(167, 240, 196, 0.24) 0%,
+    rgba(166, 221, 248, 0.12) 26%,
+    rgba(223, 178, 242, 0.09) 48%,
+    transparent 74%
+  );
+  transition: opacity 0.35s ease;
+}
+.dolly-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: radial-gradient(circle at 52% 44%, transparent 52%, rgba(3, 4, 5, 0.55) 100%);
+}
+.dolly-depth-bar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: rgba(237, 241, 246, 0.65);
+  pointer-events: none;
+}
+.dolly-depth-track {
+  flex: 1;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.dolly-depth-fill {
+  height: 100%;
+  width: 30%;
+  border-radius: 999px;
+  background: var(--holo-foil);
+  will-change: width;
+}
+
+/* Quiet Editorial Caption & Interactive Pills */
+.art-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 0 2px;
+}
+.art-meta__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.art-meta__text strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text);
+}
+.art-meta__text span {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+.art-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+}
+.art-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(8, 10, 12, 0.65);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--text-soft);
+  transition: all 0.22s var(--ease);
+}
+.art-pill:hover {
+  border-color: var(--holo-mint);
+  color: var(--text);
+}
+.art-pill.active {
+  background: var(--holo-foil);
+  color: #030405;
+  border-color: transparent;
+  font-weight: 700;
+}
+
+/* ==========================================================================
    MINIMAL FOOTER
    ========================================================================== */
 .site-footer {
@@ -1280,7 +1531,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
    ========================================================================== */
 @media (max-width: 1080px) {
   .void-intro { grid-template-columns: 1fr; }
-  .stage-hero, .poster-showcase, .about-split, .about-split--even { grid-template-columns: 1fr; }
+  .stage-hero, .poster-showcase, .about-split, .about-split--even, .media-art-diptych { grid-template-columns: 1fr; }
+  .art-stage--vortex { height: 520px; min-height: 460px; }
+  .art-stage--dolly { height: auto; aspect-ratio: 687 / 1024; max-width: 440px; }
   .process-steps { grid-template-columns: repeat(2, 1fr); }
   .poster-card:nth-child(2) { margin-top: 0; }
   .grading-grid, .media-grid-3 { grid-template-columns: 1fr; }

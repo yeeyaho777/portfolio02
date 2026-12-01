@@ -1,9 +1,10 @@
 /* ==========================================================================
-   CHO EUNJEONG // ROOT.N.BRANCH STUDIO — v3 ENGINE
+   JO EUNJEONG // ROOT.N.BRANCH STUDIO — v3 ENGINE
    1. Book of Shapes Generative Void (Wavy Lines Converging + Hiding Squares)
       + 10-Fold Holographic Kaleidoscope (Poster Mode)
    2. AlignCanvas-Inspired 3D Vinyl Crate Ring Carousel (Mouse Flick · Drag · Hover Levitation)
    3. Contact Sheet Showcase + Production Details + Poster Proposal Deck
+   4. Interactive Media Art Portraits (Head-Lid Mind Vortex + 2.5D Dolly-Zoom Studio)
    ========================================================================== */
 (function () {
   'use strict';
@@ -1031,8 +1032,11 @@
     if (va) va.classList.toggle('active', mode === 'about');
     if (wm) {
       if (mode === 'poster') wm.innerHTML = 'MODE // <b>POSTER KALEIDOSCOPE</b>';
-      else if (mode === 'about') wm.innerHTML = 'MODE // <b>ABOUT &amp; PROCESS</b>';
+      else if (mode === 'about') wm.innerHTML = 'MODE // <b>ABOUT &amp; MEDIA ART</b>';
       else wm.innerHTML = 'MODE // <b>VIDEO 3D RING</b>';
+    }
+    if (mode === 'about' && typeof window.__resizeMediaArt === 'function') {
+      requestAnimationFrame(() => window.__resizeMediaArt());
     }
   }
 
@@ -1267,6 +1271,679 @@
   }
 
   /* ========================================================================
+     7. INTERACTIVE MEDIA ART #1: HEAD-LID MIND VORTEX (ABOUT TAB)
+        Neutral -> Surprised + Cranium Lid Hinges Open -> Wireframe Vortex
+        Erupts with Orbiting Video & Poster Works -> Re-absorbs -> Closes
+     ======================================================================== */
+  function initMindVortexArt() {
+    const stage = document.getElementById('mindVortexStage');
+    const canvas = document.getElementById('mindVortexCanvas');
+    const stateTag = document.getElementById('vortexStateTag');
+    const hoverLabel = document.getElementById('vortexHoverLabel');
+    const triggerBtn = document.getElementById('vortexTriggerBtn');
+    const holdBtn = document.getElementById('vortexHoldBtn');
+    if (!stage || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let W = 540, H = 560;
+
+    function resize() {
+      const rect = stage.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) return;
+      W = rect.width;
+      H = rect.height;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.__resizeMediaArt = resize;
+    resize();
+    window.addEventListener('resize', resize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resize).observe(stage);
+    }
+
+    // Load portrait faces + transparent wireframe funnel
+    const imgNeutral = new Image();
+    imgNeutral.src = 'assets/portrait/face_neutral.png';
+    const imgSurprised = new Image();
+    imgSurprised.src = 'assets/portrait/face_surprised.png';
+    const imgVortex = new Image();
+    let vortexTinted = null;
+    imgVortex.onload = () => {
+      // Pre-tint wireframe funnel with subtle silver -> mint -> sky -> pink-lavender sheen
+      const c = document.createElement('canvas');
+      c.width = imgVortex.width;
+      c.height = imgVortex.height;
+      const g = c.getContext('2d');
+      g.drawImage(imgVortex, 0, 0);
+      g.globalCompositeOperation = 'source-atop';
+      const grad = g.createLinearGradient(0, 0, c.width, c.height);
+      grad.addColorStop(0.0,  '#EDF1F6');
+      grad.addColorStop(0.32, '#A7F0C4');
+      grad.addColorStop(0.68, '#A6DDF8');
+      grad.addColorStop(1.0,  '#DFB2F2');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, c.width, c.height);
+      vortexTinted = c;
+    };
+    imgVortex.src = 'assets/portrait/vortex.png';
+
+    // Build 10 orbiting idea cards from real Videos + Posters
+    const orbitSource = [
+      ...ALL_WORKS.slice(0, 8).map(w => ({
+        kind: 'video', id: w.id, title: `${w.index} · ${w.titleKo}`, src: w.thumb
+      })),
+      ...POSTER_WORKS.map(p => ({
+        kind: 'poster', id: p.id, title: `POSTER ${p.index} · ${p.titleKo}`, src: p.image
+      }))
+    ];
+    const orbitCards = orbitSource.map((item, idx) => {
+      const im = new Image();
+      im.src = item.src;
+      return {
+        ...item,
+        img: im,
+        angleOff: (idx / orbitSource.length) * Math.PI * 2,
+        ringTier: idx % 2 === 0 ? 0.92 : 0.64,   // two nested orbital tiers inside the funnel
+        yTier: idx % 2 === 0 ? -0.14 : 0.10,
+        bobPhase: idx * 1.15,
+        screenRect: null
+      };
+    });
+
+    // Subtle holographic energy motes rising & spiralling inside the vortex
+    const motes = Array.from({ length: 34 }, (_, i) => ({
+      phase: (i / 34) * Math.PI * 2,
+      speed: 0.7 + (i % 5) * 0.16,
+      radiusMul: 0.22 + (i % 7) * 0.12,
+      heightOff: (i % 9) / 9,
+      size: 1.2 + (i % 3) * 0.75,
+      color: i % 3 === 0 ? '#A7F0C4' : (i % 3 === 1 ? '#A6DDF8' : '#DFB2F2')
+    }));
+
+    // Helper math
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp01((x - e0) / Math.max(0.0001, e1 - e0));
+      return t * t * (3 - 2 * t);
+    };
+    const easeOutBack = t => {
+      const c1 = 1.45;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+
+    // State machine (11.2s full choreography loop + interactive overrides)
+    const CYCLE = 11.2;
+    let cycleT = 1.45; // Start just before first surprise burst so visitor sees the animation quickly!
+    let orbitAngle = 0;
+    let holdOpen = false;
+    let pointerX = 0.5, pointerY = 0.5;
+    let smoothPX = 0.5, smoothPY = 0.5;
+    let pointerIn = false;
+    let hoveredCardIdx = -1;
+    let lastTs = performance.now();
+
+    function triggerBurstOrClose() {
+      if (cycleT < 2.2 || cycleT > 8.6) {
+        cycleT = 1.82; // Jump straight into surprise & eruption!
+      } else if (!holdOpen) {
+        cycleT = 7.85; // Trigger smooth suction & close
+      } else {
+        holdOpen = false;
+        if (holdBtn) {
+          holdBtn.classList.remove('active');
+          holdBtn.setAttribute('aria-pressed', 'false');
+        }
+        cycleT = 7.85;
+      }
+    }
+
+    if (triggerBtn) {
+      triggerBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        cycleT = 1.82;
+      });
+    }
+    if (holdBtn) {
+      holdBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        holdOpen = !holdOpen;
+        holdBtn.classList.toggle('active', holdOpen);
+        holdBtn.setAttribute('aria-pressed', String(holdOpen));
+        if (holdOpen && (cycleT < 3.4 || cycleT > 7.6)) {
+          cycleT = 2.05;
+        }
+      });
+    }
+
+    stage.addEventListener('mousemove', e => {
+      const r = stage.getBoundingClientRect();
+      pointerX = clamp01((e.clientX - r.left) / Math.max(1, r.width));
+      pointerY = clamp01((e.clientY - r.top) / Math.max(1, r.height));
+      pointerIn = true;
+    }, { passive: true });
+
+    stage.addEventListener('mouseleave', () => {
+      pointerIn = false;
+      hoveredCardIdx = -1;
+      if (hoverLabel) hoverLabel.classList.remove('visible');
+    });
+
+    stage.addEventListener('click', () => {
+      if (hoveredCardIdx !== -1) {
+        const card = orbitCards[hoveredCardIdx];
+        if (card.kind === 'video') {
+          setPortfolioMode('video');
+          const idx = ALL_WORKS.findIndex(w => w.id === card.id);
+          selectWork(card.id, true);
+          if (idx >= 0) snapRingToIndex(idx);
+          showToast('작품으로 이동 · ' + card.title);
+        } else {
+          setPortfolioMode('poster');
+          selectedPosterId = card.id;
+          activeSlideIdx = 0;
+          showAllSlides = false;
+          renderPosterShowcase();
+          renderPosterStage();
+          showToast('포스터로 이동 · ' + card.title);
+        }
+        return;
+      }
+      triggerBurstOrClose();
+    });
+
+    stage.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerBurstOrClose();
+      }
+    });
+
+    function drawRoundedThumb(im, cx, cy, w, h, alpha, isHovered) {
+      if (!im.complete || !im.naturalWidth) return;
+      const r = 6;
+      const x = cx - w * 0.5;
+      const y = cy - h * 0.5;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Soft obsidian shadow + holographic rim
+      ctx.shadowColor = isHovered ? 'rgba(167, 240, 196, 0.55)' : 'rgba(0, 0, 0, 0.72)';
+      ctx.shadowBlur = isHovered ? 20 : 12;
+
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+
+      ctx.save();
+      ctx.clip();
+      // Cover-crop draw
+      const ir = im.naturalWidth / im.naturalHeight;
+      const cr = w / h;
+      let sx = 0, sy = 0, sw = im.naturalWidth, sh = im.naturalHeight;
+      if (ir > cr) {
+        sw = im.naturalHeight * cr;
+        sx = (im.naturalWidth - sw) * 0.5;
+      } else {
+        sh = im.naturalWidth / cr;
+        sy = (im.naturalHeight - sh) * 0.5;
+      }
+      ctx.drawImage(im, sx, sy, sw, sh, x, y, w, h);
+      ctx.restore();
+
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = isHovered ? 1.8 : 1;
+      ctx.strokeStyle = isHovered ? '#A7F0C4' : 'rgba(237, 241, 246, 0.45)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFaceSliced(drawLower, headX, headY, headW, headH, surpriseMix, lidOpen) {
+      const readyN = imgNeutral.complete && imgNeutral.naturalWidth > 0;
+      const readyS = imgSurprised.complete && imgSurprised.naturalWidth > 0;
+      if (!readyN && !readyS) return;
+
+      // Curved elliptical seam cleanly across upper forehead (y = 27.2% — well above eyebrows!)
+      const seamY = headY + headH * 0.272;
+      const seamDip = headH * 0.022;
+
+      ctx.save();
+      if (drawLower) {
+        ctx.beginPath();
+        ctx.moveTo(headX - 40, seamY - seamDip * 0.5);
+        ctx.quadraticCurveTo(headX + headW * 0.5, seamY + seamDip * 1.4, headX + headW + 40, seamY - seamDip * 0.5);
+        ctx.lineTo(headX + headW + 40, headY + headH + 40);
+        ctx.lineTo(headX - 40, headY + headH + 40);
+        ctx.closePath();
+        ctx.clip();
+      } else {
+        // Upper cranium lid hinges cleanly open to the right-side (clear of the vortex rim!)
+        const pivotX = headX + headW * 0.77;
+        const pivotY = seamY + headH * 0.005;
+        const liftX = headW * 0.08 * lidOpen;
+        const liftY = -headH * 0.04 * lidOpen;
+        const tilt = 1.38 * lidOpen; // Swings cleanly ~79deg open to the right side like a sculpted hinged lid!
+
+        ctx.translate(pivotX + liftX, pivotY + liftY);
+        ctx.rotate(tilt);
+        ctx.translate(-pivotX, -pivotY);
+
+        ctx.beginPath();
+        ctx.moveTo(headX - 40, headY - 40);
+        ctx.lineTo(headX + headW + 40, headY - 40);
+        ctx.lineTo(headX + headW + 40, seamY - seamDip * 0.5);
+        ctx.quadraticCurveTo(headX + headW * 0.5, seamY + seamDip * 1.4, headX - 40, seamY - seamDip * 0.5);
+        ctx.closePath();
+        ctx.clip();
+      }
+
+      if (readyN && surpriseMix < 0.999) {
+        ctx.globalAlpha = 1 - surpriseMix;
+        ctx.drawImage(imgNeutral, headX, headY, headW, headH);
+      }
+      if (readyS && surpriseMix > 0.001) {
+        ctx.globalAlpha = surpriseMix;
+        ctx.drawImage(imgSurprised, headX, headY, headW, headH);
+      }
+      ctx.restore();
+
+      // Subtle sculpted inner-rim cross-section on bottom of lifted cranium lid
+      if (!drawLower && lidOpen > 0.03) {
+        const pivotX = headX + headW * 0.77;
+        const pivotY = seamY + headH * 0.005;
+        const liftX = headW * 0.08 * lidOpen;
+        const liftY = -headH * 0.04 * lidOpen;
+        const tilt = 1.38 * lidOpen;
+        ctx.save();
+        ctx.translate(pivotX + liftX, pivotY + liftY);
+        ctx.rotate(tilt);
+        ctx.translate(-pivotX, -pivotY);
+        ctx.beginPath();
+        ctx.ellipse(headX + headW * 0.495, seamY + seamDip * 0.45, headW * 0.27, headH * 0.034, 0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(18, 9, 28, ${(0.92 * lidOpen).toFixed(3)})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(167, 240, 196, ${(0.52 * lidOpen).toFixed(3)})`;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function frame(ts) {
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (activeMode !== 'about') return;
+      if (W < 20 || H < 20) { resize(); return; }
+
+      // Smooth pointer tracking
+      const targetPX = pointerIn ? pointerX : 0.5;
+      const targetPY = pointerIn ? pointerY : 0.5;
+      smoothPX += (targetPX - smoothPX) * 0.08;
+      smoothPY += (targetPY - smoothPY) * 0.08;
+      const dx = smoothPX - 0.5;
+      const dy = smoothPY - 0.5;
+
+      // Advance choreography state clock
+      if (holdOpen && cycleT >= 4.2 && cycleT <= 7.2) {
+        // Stay gracefully orbiting in full open vortex mode
+      } else {
+        cycleT = (cycleT + dt) % CYCLE;
+      }
+
+      // Compute eased choreography parameters
+      const surpriseIn  = smoothstep(1.75, 2.25, cycleT);
+      const surpriseOut = 1 - smoothstep(9.15, 9.75, cycleT);
+      const surpriseMix = clamp01(surpriseIn * surpriseOut);
+
+      const lidOpenRaw = smoothstep(1.92, 2.88, cycleT);
+      const lidClose   = 1 - smoothstep(8.75, 9.50, cycleT);
+      const lidOpen    = cycleT < 5.0
+        ? clamp01(easeOutBack(lidOpenRaw)) * lidClose
+        : clamp01(lidOpenRaw * lidClose);
+
+      const vortexIn   = smoothstep(2.45, 3.45, cycleT);
+      const vortexOut  = 1 - smoothstep(8.05, 8.98, cycleT);
+      const vortexBloom = clamp01(vortexIn * vortexOut);
+
+      const spreadIn   = smoothstep(2.65, 3.75, cycleT);
+      const spreadOut  = 1 - smoothstep(7.75, 8.75, cycleT);
+      const orbitSpread = clamp01(spreadIn * spreadOut);
+
+      // Update live state HUD text
+      if (stateTag) {
+        if (holdOpen && orbitSpread > 0.8) stateTag.textContent = 'STATE · VORTEX HELD';
+        else if (cycleT < 1.75 || cycleT > 9.75) stateTag.textContent = 'STATE · NEUTRAL';
+        else if (cycleT < 3.45) stateTag.textContent = 'STATE · ERUPTING ↑';
+        else if (cycleT < 7.75) stateTag.textContent = 'STATE · IDEA VORTEX';
+        else stateTag.textContent = 'STATE · RE-ABSORBING ↓';
+      }
+
+      // Spin speed speeds up gently during eruption/suction, slows smoothly when hovering a card
+      const suctionBoost = cycleT > 7.6 && cycleT < 9.0 ? 2.4 : (cycleT > 2.4 && cycleT < 3.5 ? 1.55 : 1.0);
+      const hoverSlow = hoveredCardIdx !== -1 ? 0.20 : 1.0;
+      orbitAngle += dt * 0.72 * suctionBoost * hoverSlow;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Head placement in lower-center of open void stage
+      const breathe = Math.sin(ts * 0.0018) * 3.5;
+      const headH = Math.min(H * 0.47, W * 0.48, 266);
+      const headW = headH * (640 / 680);
+      const headCX = W * 0.5 + dx * 16;
+      const headBottomY = H * 0.945 + breathe + dy * 6;
+      const headY = headBottomY - headH;
+      const headX = headCX - headW * 0.5;
+      const cavityX = headCX;
+      const cavityY = headY + headH * 0.278;
+
+      // Ambient obsidian-violet halo behind head
+      const halo = ctx.createRadialGradient(headCX, headY + headH * 0.45, headW * 0.1, headCX, headY + headH * 0.4, headW * 1.15);
+      halo.addColorStop(0, `rgba(167, 240, 196, ${(0.05 + vortexBloom * 0.10).toFixed(3)})`);
+      halo.addColorStop(0.5, `rgba(223, 178, 242, ${(0.04 + vortexBloom * 0.08).toFixed(3)})`);
+      halo.addColorStop(1, 'rgba(3, 4, 5, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, W, H);
+
+      // 1. Draw Lower Head first (behind cavity & vortex)
+      drawFaceSliced(true, headX, headY, headW, headH, surpriseMix, lidOpen);
+
+      // 2. Draw Glowing Interior Cranium Cavity (when lid opens)
+      if (lidOpen > 0.02) {
+        const cavRX = headW * 0.268;
+        const cavRY = headH * 0.046 * Math.min(1, lidOpen * 1.25);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cavityX, cavityY, cavRX, cavRY, 0, 0, Math.PI * 2);
+        const cavGrad = ctx.createRadialGradient(cavityX, cavityY, 2, cavityX, cavityY, cavRX * 1.1);
+        cavGrad.addColorStop(0, '#160c24');
+        cavGrad.addColorStop(0.65, '#090410');
+        cavGrad.addColorStop(1, '#2d1844');
+        ctx.fillStyle = cavGrad;
+        ctx.fill();
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = `rgba(167, 240, 196, ${(0.55 * lidOpen).toFixed(3)})`;
+        ctx.stroke();
+
+        // Luminous upward energy mist rising from head cavity
+        const beamH = H * 0.48 * vortexBloom;
+        if (beamH > 4) {
+          const beam = ctx.createLinearGradient(cavityX, cavityY, cavityX, cavityY - beamH);
+          beam.addColorStop(0, `rgba(167, 240, 196, ${(0.28 * vortexBloom).toFixed(3)})`);
+          beam.addColorStop(0.45, `rgba(166, 221, 248, ${(0.12 * vortexBloom).toFixed(3)})`);
+          beam.addColorStop(1, 'rgba(223, 178, 242, 0)');
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(cavityX - cavRX * 0.65, cavityY);
+          ctx.lineTo(cavityX - cavRX * 2.25, cavityY - beamH);
+          ctx.lineTo(cavityX + cavRX * 2.25, cavityY - beamH);
+          ctx.lineTo(cavityX + cavRX * 0.65, cavityY);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 3. Draw Hinged Upper Cranium Lid (swings open up-left)
+      drawFaceSliced(false, headX, headY, headW, headH, surpriseMix, lidOpen);
+
+      // 4. Draw Wireframe Vortex + 3D Orbiting Work Cards (Back -> Wireframe -> Front)
+      let newHoverIdx = -1;
+      if (vortexBloom > 0.01) {
+        const maxVW = Math.min(W * 0.82, 430);
+        const vW = maxVW * (0.22 + 0.78 * vortexBloom);
+        const vH = vW * (249 / 383);
+        const vTiltX = dx * 26;
+        const vTiltY = dy * 14;
+
+        // Seat narrow funnel throat right into the open head cavity with dramatic elevation!
+        const vBottomY = cavityY + 2 - (1 - vortexBloom) * 16;
+        const vCenterX = cavityX + vTiltX * 0.7;
+        const vTopY = vBottomY - vH;
+        const bowlCY = vTopY + vH * 0.38 + vTiltY * 0.4;
+
+        // Compute 3D orbital coordinates for all 10 works
+        const projected = orbitCards.map((card, idx) => {
+          const a = orbitAngle + card.angleOff + (1 - orbitSpread) * 2.8;
+          const rx = vW * 0.44 * card.ringTier * orbitSpread;
+          const ry = vH * 0.25 * card.ringTier * orbitSpread;
+          const depth = Math.sin(a); // -1 back .. +1 front
+          const bob = Math.sin(ts * 0.0024 + card.bobPhase) * 4.5 * orbitSpread;
+
+          // Smooth spiral emergence from cavityX/cavityY up into the wide vortex bowl
+          const targetX = vCenterX + Math.cos(a) * rx;
+          const targetY = bowlCY + depth * ry + card.yTier * vH * 0.42 + bob;
+          const px = cavityX + (targetX - cavityX) * orbitSpread;
+          const py = cavityY + (targetY - cavityY) * orbitSpread;
+
+          const baseScale = (0.64 + (depth + 1) * 0.30) * orbitSpread;
+          const isHov = hoveredCardIdx === idx && orbitSpread > 0.6;
+          const scale = baseScale * (isHov ? 1.28 : 1.0);
+          const cw = (card.kind === 'poster' ? 52 : 72) * scale;
+          const ch = (card.kind === 'poster' ? 68 : 44) * scale;
+          const alpha = clamp01((0.40 + (depth + 1) * 0.34) * orbitSpread);
+
+          return { idx, card, px, py, cw, ch, depth, alpha, isHov };
+        });
+
+        // Hit-test orbiting cards when pointer is inside (front-to-back)
+        if (pointerIn && orbitSpread > 0.6) {
+          const mxPx = pointerX * W;
+          const myPx = pointerY * H;
+          const byFront = [...projected].sort((a, b) => b.depth - a.depth);
+          for (const p of byFront) {
+            if (Math.abs(mxPx - p.px) <= p.cw * 0.56 && Math.abs(myPx - p.py) <= p.ch * 0.56) {
+              newHoverIdx = p.idx;
+              break;
+            }
+          }
+        }
+
+        // 4a. Draw BACK half of orbiting works (behind front wireframe wall)
+        projected
+          .filter(p => p.depth < 0)
+          .sort((a, b) => a.depth - b.depth)
+          .forEach(p => drawRoundedThumb(p.card.img, p.px, p.py, p.cw, p.ch, p.alpha * 0.85, p.isHov));
+
+        // 4b. Draw Wireframe Funnel Shape (vortex.png tinted holographic)
+        const vSrc = vortexTinted || (imgVortex.complete && imgVortex.naturalWidth ? imgVortex : null);
+        if (vSrc) {
+          ctx.save();
+          ctx.translate(vCenterX, vBottomY);
+          ctx.rotate(dx * 0.14);
+          ctx.globalAlpha = 0.88 * vortexBloom;
+          ctx.shadowColor = 'rgba(167, 240, 196, 0.35)';
+          ctx.shadowBlur = 14;
+          ctx.drawImage(vSrc, -vW * 0.5, -vH, vW, vH);
+          ctx.restore();
+        }
+
+        // 4c. Swirling holographic dust motes inside the funnel
+        ctx.save();
+        motes.forEach(m => {
+          const prog = ((ts * 0.00035 * m.speed + m.heightOff) % 1);
+          const ang = orbitAngle * 1.45 * m.speed + m.phase;
+          const rX = (vW * 0.07 + vW * 0.40 * Math.pow(prog, 0.82)) * m.radiusMul * 1.45 * vortexBloom;
+          const rY = rX * 0.34;
+          const x = vCenterX + Math.cos(ang) * rX;
+          const y = cavityY - prog * vH * 0.88 + Math.sin(ang) * rY;
+          ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.72 * vortexBloom;
+          ctx.fillStyle = m.color;
+          ctx.beginPath();
+          ctx.arc(x, y, m.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+
+        // 4d. Draw FRONT half of orbiting works (in front of wireframe rim!)
+        projected
+          .filter(p => p.depth >= 0)
+          .sort((a, b) => a.depth - b.depth)
+          .forEach(p => drawRoundedThumb(p.card.img, p.px, p.py, p.cw, p.ch, p.alpha, p.isHov));
+      }
+
+      hoveredCardIdx = newHoverIdx;
+      if (hoverLabel) {
+        if (hoveredCardIdx !== -1) {
+          hoverLabel.textContent = `CLICK TO OPEN // ${orbitCards[hoveredCardIdx].title}`;
+          hoverLabel.classList.add('visible');
+          stage.style.cursor = 'pointer';
+        } else {
+          hoverLabel.classList.remove('visible');
+          stage.style.cursor = 'pointer';
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ========================================================================
+     8. INTERACTIVE MEDIA ART #2: 2.5D LIVING DOLLY-ZOOM STUDIO PORTRAIT
+        6 Transparent Depth Planes -> Continuous Spatial Dolly Breathing
+        + Interactive 3D Mouse Parallax + Optional Optical Rack Focus
+     ======================================================================== */
+  function initDollyPortraitArt() {
+    const stage = document.getElementById('dollyStage');
+    const world = document.getElementById('dollyWorld');
+    const sheen = document.getElementById('dollySheen');
+    const focalTag = document.getElementById('dollyFocalTag');
+    const depthFill = document.getElementById('dollyDepthFill');
+    const autoBtn = document.getElementById('dollyAutoBtn');
+    const focusBtn = document.getElementById('dollyFocusBtn');
+    if (!stage || !world) return;
+
+    const layers = [...world.querySelectorAll('.dolly-layer')].map(el => ({
+      el,
+      depth: parseFloat(el.dataset.depth || '0.5'),
+      ox: parseFloat(el.dataset.ox || '0'),
+      oy: parseFloat(el.dataset.oy || '0')
+    }));
+
+    let autoDolly = true;
+    let rackFocus = false;
+    let zoomBoost = false;
+    let targetMX = 0, targetMY = 0; // -1..1
+    let smoothMX = 0, smoothMY = 0;
+    let pointerIn = false;
+    let smoothDolly = 0.25;
+    let t = 0;
+    let lastTs = performance.now();
+
+    if (autoBtn) {
+      autoBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        autoDolly = !autoDolly;
+        autoBtn.classList.toggle('active', autoDolly);
+        autoBtn.setAttribute('aria-pressed', String(autoDolly));
+      });
+    }
+    if (focusBtn) {
+      focusBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        rackFocus = !rackFocus;
+        focusBtn.classList.toggle('active', rackFocus);
+        focusBtn.setAttribute('aria-pressed', String(rackFocus));
+      });
+    }
+
+    stage.addEventListener('mousemove', e => {
+      const r = stage.getBoundingClientRect();
+      targetMX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+      targetMY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+      pointerIn = true;
+    }, { passive: true });
+
+    stage.addEventListener('mouseleave', () => {
+      pointerIn = false;
+      targetMX = 0;
+      targetMY = 0;
+    });
+
+    stage.addEventListener('click', () => {
+      zoomBoost = !zoomBoost;
+    });
+    stage.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        zoomBoost = !zoomBoost;
+      }
+    });
+
+    function animateDolly(ts) {
+      requestAnimationFrame(animateDolly);
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (activeMode !== 'about') return;
+
+      t += dt;
+      smoothMX += (targetMX - smoothMX) * 0.065;
+      smoothMY += (targetMY - smoothMY) * 0.065;
+
+      // Living camera breathing wave (0 -> 1 -> 0 over ~13s) + optional click close-up push
+      const autoWave = autoDolly ? (0.5 - 0.5 * Math.cos(t * 0.48)) : 0.35;
+      const desiredDolly = Math.min(1.22, autoWave * 0.85 + (zoomBoost ? 0.38 : 0.0));
+      smoothDolly += (desiredDolly - smoothDolly) * 0.045;
+
+      // Combine interactive cursor orbit + gentle organic gimbal micro-drift
+      const camX = smoothMX * 0.85 + Math.sin(t * 0.55) * (pointerIn ? 0.12 : 0.34);
+      const camY = smoothMY * 0.75 + Math.cos(t * 0.41) * (pointerIn ? 0.09 : 0.24);
+
+      // Subtle 3D world camera tilt
+      world.style.transform = `rotateY(${(camX * 5.2).toFixed(2)}deg) rotateX(${(-camY * 4.0).toFixed(2)}deg)`;
+
+      // Focal plane for Rack Focus mode (cursor X sweeps focus from back wall 0.1 -> subject 1.05)
+      const focusPlane = rackFocus ? (0.12 + ((smoothMX + 1) * 0.5) * 0.96) : 1.04;
+
+      for (const L of layers) {
+        // Differential scale creates authentic optical camera dolly-in / dolly-out!
+        const scale = 1.01 + smoothDolly * (0.04 + L.depth * 0.175);
+        // Differential lateral expansion + 3D parallax
+        const tx = L.ox * smoothDolly * 1.15 - camX * (L.depth - 0.35) * 28;
+        const ty = L.oy * smoothDolly * 0.95 - camY * (L.depth - 0.35) * 20;
+
+        L.el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+
+        if (rackFocus) {
+          const blurPx = Math.max(0, Math.abs(L.depth - focusPlane) * 4.4 - 0.55);
+          L.el.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+        } else {
+          // Subtle cinema depth-of-field softening on deepest room backplate during dolly push-in
+          const bgBlur = L.depth < 0.2 ? smoothDolly * 1.65 : 0;
+          L.el.style.filter = bgBlur > 0.1 ? `blur(${bgBlur.toFixed(2)}px)` : 'none';
+        }
+      }
+
+      if (sheen) {
+        const sx = 50 + camX * 32;
+        const sy = 38 + camY * 26;
+        sheen.style.setProperty('--sx', sx.toFixed(1) + '%');
+        sheen.style.setProperty('--sy', sy.toFixed(1) + '%');
+      }
+      if (focalTag) {
+        if (rackFocus) {
+          focalTag.textContent = focusPlane < 0.45 ? 'FOCUS · BG ROOM' : (focusPlane < 0.78 ? 'FOCUS · MID STUDIO' : 'FOCUS · SUBJECT');
+        } else {
+          const mm = Math.round(35 + smoothDolly * 32);
+          focalTag.textContent = `LENS · ${mm}mm${zoomBoost ? ' [CLOSE]' : ''}`;
+        }
+      }
+      if (depthFill) {
+        depthFill.style.width = `${Math.min(100, Math.max(6, smoothDolly * 82)).toFixed(1)}%`;
+      }
+    }
+    requestAnimationFrame(animateDolly);
+  }
+
+  /* ========================================================================
      INIT
      ======================================================================== */
   initGenerativeVoid();
@@ -1275,4 +1952,6 @@
   renderPosterShowcase();
   renderPosterStage();
   initLightbox();
+  initMindVortexArt();
+  initDollyPortraitArt();
 })();

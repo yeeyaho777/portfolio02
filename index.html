@@ -107,9 +107,82 @@
         </div>
       </div>
 
-      <!-- ===== VIEW C: ABOUT & PROCESS (ORIGIN STORY · WORKFLOW · APPROACH) ===== -->
+      <!-- ===== VIEW C: ABOUT & PROCESS (MEDIA ART PORTRAITS · ORIGIN STORY · WORKFLOW) ===== -->
       <div class="portfolio-view" id="viewAbout">
         <div class="about-shell">
+
+          <!-- 00 // INTERACTIVE MEDIA ART PORTRAIT INSTALLATION -->
+          <div class="about-block about-block--art">
+            <div class="about-kicker">00 // INTERACTIVE MEDIA ART — SELF PORTRAIT INSTALLATIONS</div>
+            <div class="media-art-diptych">
+
+              <!-- ARTWORK 01: HEAD-LID MIND VORTEX -->
+              <figure class="art-piece" id="mindVortexCard">
+                <div class="art-stage art-stage--vortex" id="mindVortexStage" role="button" tabindex="0" aria-label="머리 뚜껑이 열리며 아이디어가 솟아나는 인터렉티브 미디어 아트">
+                  <canvas id="mindVortexCanvas"></canvas>
+                  <div class="art-hud-top" aria-hidden="true">
+                    <span>WORK 01 // IDEA ERUPTION</span>
+                    <span id="vortexStateTag">STATE · IDLE</span>
+                  </div>
+                  <div class="art-corner art-corner--tl" aria-hidden="true"></div>
+                  <div class="art-corner art-corner--tr" aria-hidden="true"></div>
+                  <div class="art-corner art-corner--bl" aria-hidden="true"></div>
+                  <div class="art-corner art-corner--br" aria-hidden="true"></div>
+                  <div class="art-hover-label" id="vortexHoverLabel"></div>
+                </div>
+                <figcaption class="art-meta">
+                  <div class="art-meta__text">
+                    <strong>MIND VORTEX — IDEA ERUPTION</strong>
+                    <span id="vortexCaption">클릭하면 즉시 아이디어가 솟아오르고, 회전 중인 작품에 마우스를 올리면 속도가 느려집니다.</span>
+                  </div>
+                  <div class="art-controls">
+                    <button class="art-pill" id="vortexTriggerBtn" type="button">BURST ↗</button>
+                    <button class="art-pill" id="vortexHoldBtn" type="button" aria-pressed="false">HOLD OPEN</button>
+                  </div>
+                </figcaption>
+              </figure>
+
+              <!-- ARTWORK 02: 2.5D LIVING DOLLY-ZOOM STUDIO PORTRAIT -->
+              <figure class="art-piece" id="dollyPortraitCard">
+                <div class="art-stage art-stage--dolly" id="dollyStage" role="button" tabindex="0" aria-label="카메라가 서서히 줌인·줌아웃하며 공간감이 살아 움직이는 2.5D 포트레이트 미디어 아트">
+                  <div class="dolly-world" id="dollyWorld">
+                    <img class="dolly-layer dolly-layer--bg"      data-depth="0.08" data-ox="0"     data-oy="0"    src="assets/portrait/layer_bg.jpg"      alt="" draggable="false">
+                    <img class="dolly-layer dolly-layer--posters" data-depth="0.30" data-ox="-18"   data-oy="-14"  src="assets/portrait/layer_posters.png" alt="" draggable="false">
+                    <img class="dolly-layer dolly-layer--scripts" data-depth="0.46" data-ox="-22"   data-oy="4"    src="assets/portrait/layer_scripts.png" alt="" draggable="false">
+                    <img class="dolly-layer dolly-layer--shelf"   data-depth="0.64" data-ox="24"    data-oy="6"    src="assets/portrait/layer_shelf.png"   alt="" draggable="false">
+                    <img class="dolly-layer dolly-layer--clapper" data-depth="0.88" data-ox="-34"   data-oy="26"   src="assets/portrait/layer_clapper.png" alt="" draggable="false">
+                    <img class="dolly-layer dolly-layer--subject" data-depth="1.06" data-ox="2"     data-oy="8"    src="assets/portrait/layer_subject.png" alt="조은정 2.5D 스튜디오 포트레이트" draggable="false">
+                    <div class="dolly-sheen" id="dollySheen" aria-hidden="true"></div>
+                    <div class="dolly-vignette" aria-hidden="true"></div>
+                  </div>
+                  <div class="art-hud-top" aria-hidden="true">
+                    <span>WORK 02 // 2.5D SPATIAL PORTRAIT</span>
+                    <span id="dollyFocalTag">LENS · 38mm</span>
+                  </div>
+                  <div class="art-corner art-corner--tl" aria-hidden="true"></div>
+                  <div class="art-corner art-corner--tr" aria-hidden="true"></div>
+                  <div class="art-corner art-corner--bl" aria-hidden="true"></div>
+                  <div class="art-corner art-corner--br" aria-hidden="true"></div>
+                  <div class="dolly-depth-bar" aria-hidden="true">
+                    <span>WIDE</span>
+                    <div class="dolly-depth-track"><div class="dolly-depth-fill" id="dollyDepthFill"></div></div>
+                    <span>CLOSE</span>
+                  </div>
+                </div>
+                <figcaption class="art-meta">
+                  <div class="art-meta__text">
+                    <strong>LIVING STUDIO — 2.5D DOLLY PORTRAIT</strong>
+                    <span>마우스를 움직이면 6개 레이어가 입체적으로 시차를 이루며, 클릭하면 카메라가 가까이 다가갑니다.</span>
+                  </div>
+                  <div class="art-controls">
+                    <button class="art-pill active" id="dollyAutoBtn" type="button" aria-pressed="true">AUTO DOLLY</button>
+                    <button class="art-pill" id="dollyFocusBtn" type="button" aria-pressed="false">RACK FOCUS</button>
+                  </div>
+                </figcaption>
+              </figure>
+
+            </div>
+          </div>
 
           <!-- 01 // ABOUT & ORIGIN STORY -->
           <div class="about-block">
