@@ -327,6 +327,40 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   transform-style: preserve-3d;
 }
 
+/* Left / Right Stepping Arrows on 3D Ring */
+.crate-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1050;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 8, 10, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(235, 242, 248, 0.22);
+  color: var(--holo-silver);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  cursor: pointer;
+  transition: transform 0.28s var(--ease), border-color 0.25s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.28s ease;
+}
+.crate-arrow--prev { left: clamp(4px, 1.8vw, 24px); }
+.crate-arrow--next { right: clamp(4px, 1.8vw, 24px); }
+.crate-arrow:hover {
+  transform: translateY(-50%) scale(1.08);
+  background: var(--holo-foil);
+  color: #030405;
+  border-color: transparent;
+  box-shadow: 0 0 28px rgba(167, 240, 196, 0.28);
+}
+.crate-arrow:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
 .crate-card {
   position: absolute;
   left: 50%;

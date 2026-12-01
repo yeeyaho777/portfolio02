@@ -373,11 +373,14 @@
 
     const cards = [...scene.querySelectorAll('.crate-card')];
     const railBtns = rail ? [...rail.querySelectorAll('.rail-btn')] : [];
+    const prevArrow = document.getElementById('cratePrev');
+    const nextArrow = document.getElementById('crateNext');
 
     let angle = 0;          // current rotation angle (radians)
-    let vel = 0.0022;       // current angular velocity
-    const baseSpeed = 0.0022;
-    let targetAngle = null; // when snapping to a clicked work
+    let vel = 0.0010;       // gentle, calm angular velocity
+    const baseSpeed = 0.0010;
+    let targetAngle = null; // smooth spring snap when stepping or clicking
+    let currentFrontIdx = 0;
     let isDragging = false;
     let dragStartX = 0;
     let dragMoved = false;
@@ -399,31 +402,56 @@
     }
 
     snapRingToIndex = (idx) => {
-      // Compute shortest angular delta so card idx faces front (angle + idx*stepRad === 0 mod 2pi)
-      const desired = -idx * stepRad;
+      currentFrontIdx = ((idx % N) + N) % N;
+      const desired = -currentFrontIdx * stepRad;
       const diff = Math.atan2(Math.sin(desired - angle), Math.cos(desired - angle));
       targetAngle = angle + diff;
       vel = 0;
-      updateReadout(idx);
+      updateReadout(currentFrontIdx);
       syncSelectedClasses();
     };
 
-    // Mouse flick impulse ("휘리릭!") when sweeping across the 3D ring
+    function stepRing(delta) {
+      const nextIdx = ((currentFrontIdx + delta) % N + N) % N;
+      selectWork(ALL_WORKS[nextIdx].id, false);
+      snapRingToIndex(nextIdx);
+    }
+
+    if (prevArrow) {
+      prevArrow.addEventListener('pointerdown', e => e.stopPropagation());
+      prevArrow.addEventListener('click', e => { e.stopPropagation(); stepRing(-1); });
+    }
+    if (nextArrow) {
+      nextArrow.addEventListener('pointerdown', e => e.stopPropagation());
+      nextArrow.addEventListener('click', e => { e.stopPropagation(); stepRing(1); });
+    }
+
+    // Keyboard Left/Right arrow stepping when Lightbox is closed and Video mode is active
+    document.addEventListener('keydown', e => {
+      const lb = document.getElementById('lightbox');
+      if ((lb && lb.classList.contains('open')) || activeMode !== 'video') return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowLeft') stepRing(-1);
+      if (e.key === 'ArrowRight') stepRing(1);
+    });
+
+    // Gentle, controlled mouse flick + weighted drag
     viewport.addEventListener('mousemove', e => {
       if (isDragging) {
         const dx = e.clientX - dragStartX;
         dragStartX = e.clientX;
         if (Math.abs(dx) > 2) dragMoved = true;
-        angle += dx * 0.0052;
-        vel = dx * 0.0042;
+        angle += dx * 0.0030;
+        vel = Math.max(-0.018, Math.min(0.018, dx * 0.0016));
         targetAngle = null;
         return;
       }
       if (lastMouseX !== null && hoveredIdx === -1) {
         const dx = e.clientX - lastMouseX;
-        // Inject responsive kinetic spin when user flicks cursor across the ring
-        if (Math.abs(dx) > 4) {
-          vel += Math.max(-0.045, Math.min(0.045, dx * 0.00058));
+        // Subtle, refined kinetic response (no wild overspinning)
+        if (Math.abs(dx) > 8) {
+          vel += Math.max(-0.012, Math.min(0.012, dx * 0.00014));
+          vel = Math.max(-0.018, Math.min(0.018, vel));
           targetAngle = null;
         }
       }
@@ -439,6 +467,7 @@
 
     // Pointer Drag support (mouse & touch)
     viewport.addEventListener('pointerdown', e => {
+      if (e.target.closest('.crate-arrow')) return;
       isDragging = true;
       dragStartX = e.clientX;
       dragMoved = false;
@@ -451,17 +480,18 @@
       viewport.classList.remove('dragging');
     });
 
-    // Horizontal trackpad / shift+wheel spin
+    // Gentle horizontal trackpad / shift+wheel spin
     viewport.addEventListener('wheel', e => {
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
         e.preventDefault();
         const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-        vel += Math.max(-0.035, Math.min(0.035, -d * 0.00025));
+        vel += Math.max(-0.012, Math.min(0.012, -d * 0.00012));
+        vel = Math.max(-0.018, Math.min(0.018, vel));
         targetAngle = null;
       }
     }, { passive: false });
 
-    // Card hover levitation + click to inspect
+    // Card hover pauses ring gently & levitates card for easy clicking
     cards.forEach((card, idx) => {
       card.addEventListener('mouseenter', () => {
         hoveredIdx = idx;
@@ -494,21 +524,22 @@
       });
     });
 
-    // 60fps 3D Vinyl Crate positioning loop
+    // 60fps 3D Vinyl Crate positioning loop (velvet damping)
     function animateRing() {
       requestAnimationFrame(animateRing);
       if (activeMode !== 'video') return;
 
       if (targetAngle !== null) {
         const diff = targetAngle - angle;
-        angle += diff * 0.1;
+        angle += diff * 0.11;
         if (Math.abs(diff) < 0.001) {
           angle = targetAngle;
           targetAngle = null;
+          vel = 0;
         }
       } else if (!isDragging) {
-        const targetVel = hoveredIdx !== -1 ? baseSpeed * 0.12 : baseSpeed;
-        vel += (targetVel - vel) * (hoveredIdx !== -1 ? 0.12 : 0.035);
+        const targetVel = hoveredIdx !== -1 ? 0 : baseSpeed;
+        vel += (targetVel - vel) * (hoveredIdx !== -1 ? 0.14 : 0.055);
         angle += vel;
       }
 
@@ -522,12 +553,11 @@
       for (let i = 0; i < N; i++) {
         const a = angle + i * stepRad;
         const x = Math.sin(a) * rx;
-        const z = Math.cos(a) * rz; // +rz is front, -rz is back
-        const y = -Math.cos(a) * 16; // gentle elliptical tilt
+        const z = Math.cos(a) * rz;
+        const y = -Math.cos(a) * 16;
 
-        // Vinyl Crate angled orientation: tangent-tilted cards turning to face viewer in front
         const rotY = (a * 180) / Math.PI;
-        const depthNorm = (z + rz) / (2 * rz); // 0 (back) .. 1 (front)
+        const depthNorm = (z + rz) / (2 * rz);
         const scale = 0.72 + depthNorm * 0.34;
         const opacity = 0.36 + depthNorm * 0.64;
 
@@ -539,7 +569,8 @@
         if (z > maxZ) { maxZ = z; frontIdx = i; }
       }
 
-      if (hoveredIdx === -1 && Math.abs(vel) > 0.006) {
+      if (targetAngle === null) currentFrontIdx = frontIdx;
+      if (hoveredIdx === -1 && targetAngle === null && Math.abs(vel) > 0.0025) {
         updateReadout(frontIdx);
       }
     }
