@@ -1271,22 +1271,74 @@
   }
 
   /* ========================================================================
-     7. INTERACTIVE MEDIA ART #1: HEAD-LID MIND VORTEX (ABOUT TAB)
-        Neutral -> Surprised + Cranium Lid Hinges Open -> Wireframe Vortex
-        Erupts with Orbiting Video & Poster Works -> Re-absorbs -> Closes
+     7. INTERACTIVE MEDIA ART #1: FRAMELESS MIND BURST (ABOUT TAB CENTERPIECE)
+        Neutral -> Surprised + Cranium Lid Hinges Open -> Holographic Vortex
+        with Floating Workflow/QC Chips -> 6 Info Nodes Unfurl Sequentially
+        with Curved Vector Leader Lines -> Click to Re-Absorb & Close!
      ======================================================================== */
   function initMindVortexArt() {
+    const arena = document.getElementById('mindBurstArena');
     const stage = document.getElementById('mindVortexStage');
     const canvas = document.getElementById('mindVortexCanvas');
+    const leaderSvg = document.getElementById('mindLeaderSvg');
     const stateTag = document.getElementById('vortexStateTag');
-    const hoverLabel = document.getElementById('vortexHoverLabel');
     const triggerBtn = document.getElementById('vortexTriggerBtn');
     const holdBtn = document.getElementById('vortexHoldBtn');
-    if (!stage || !canvas) return;
+    if (!arena || !stage || !canvas) return;
 
+    const nodes = [...arena.querySelectorAll('.mind-node')];
     const ctx = canvas.getContext('2d');
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let W = 540, H = 560;
+    let W = 380, H = 530;
+
+    function updateLeaderLines() {
+      if (!leaderSvg || window.innerWidth <= 1080) {
+        if (leaderSvg) leaderSvg.innerHTML = '';
+        return;
+      }
+      const aW = arena.offsetWidth;
+      const aH = arena.offsetHeight;
+      if (aW < 40 || stage.offsetWidth < 40) return;
+
+      const cx = stage.offsetLeft + stage.offsetWidth * 0.5;
+      const cy = stage.offsetTop + stage.offsetHeight * 0.34; // Open vortex bowl center
+
+      const paths = [];
+      const dots = [];
+      nodes.forEach((node, idx) => {
+        const col = node.parentElement;
+        const nLeft = (col ? col.offsetLeft : 0) + node.offsetLeft;
+        const nTop  = (col ? col.offsetTop : 0) + node.offsetTop;
+        const isLeft = node.dataset.side === 'left';
+        const tx = isLeft ? (nLeft + node.offsetWidth) : nLeft;
+        const ty = nTop + node.offsetHeight * 0.5;
+        const sx = cx + (isLeft ? -stage.offsetWidth * 0.28 : stage.offsetWidth * 0.28);
+        const sy = cy + ((idx % 3) - 1) * 30;
+        const c1x = sx + (tx - sx) * 0.45;
+        const c2x = sx + (tx - sx) * 0.62;
+        const delayMs = parseInt(node.style.getPropertyValue('--stagger') || '0', 10);
+        const stroke = isLeft ? 'url(#mindGradL)' : 'url(#mindGradR)';
+
+        paths.push(`<path class="mind-leader-path" style="transition-delay:${delayMs}ms" d="M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${sy.toFixed(1)}, ${c2x.toFixed(1)} ${ty.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}" stroke="${stroke}" />`);
+        dots.push(`<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="2.8" fill="${isLeft ? '#A7F0C4' : '#A6DDF8'}" opacity="${arena.classList.contains('is-open') ? '0.9' : '0'}" />`);
+      });
+
+      leaderSvg.setAttribute('viewBox', `0 0 ${aW.toFixed(1)} ${aH.toFixed(1)}`);
+      leaderSvg.innerHTML = `
+        <defs>
+          <linearGradient id="mindGradL" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#A7F0C4" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#EDF1F6" stop-opacity="0.28"/>
+          </linearGradient>
+          <linearGradient id="mindGradR" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#A6DDF8" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#DFB2F2" stop-opacity="0.35"/>
+          </linearGradient>
+        </defs>
+        ${paths.join('')}
+        ${dots.join('')}
+      `;
+    }
 
     function resize() {
       const rect = stage.getBoundingClientRect();
@@ -1296,12 +1348,14 @@
       canvas.width = Math.floor(W * dpr);
       canvas.height = Math.floor(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      updateLeaderLines();
     }
     window.__resizeMediaArt = resize;
     resize();
     window.addEventListener('resize', resize);
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(resize).observe(stage);
+      new ResizeObserver(updateLeaderLines).observe(arena);
     }
 
     // Load portrait faces + transparent wireframe funnel
@@ -1312,7 +1366,6 @@
     const imgVortex = new Image();
     let vortexTinted = null;
     imgVortex.onload = () => {
-      // Pre-tint wireframe funnel with subtle silver -> mint -> sky -> pink-lavender sheen
       const c = document.createElement('canvas');
       c.width = imgVortex.width;
       c.height = imgVortex.height;
@@ -1330,40 +1383,34 @@
     };
     imgVortex.src = 'assets/portrait/vortex.png';
 
-    // Build 10 orbiting idea cards from real Videos + Posters
-    const orbitSource = [
-      ...ALL_WORKS.slice(0, 8).map(w => ({
-        kind: 'video', id: w.id, title: `${w.index} · ${w.titleKo}`, src: w.thumb
-      })),
-      ...POSTER_WORKS.map(p => ({
-        kind: 'poster', id: p.id, title: `POSTER ${p.index} · ${p.titleKo}`, src: p.image
-      }))
-    ];
-    const orbitCards = orbitSource.map((item, idx) => {
-      const im = new Image();
-      im.src = item.src;
-      return {
-        ...item,
-        img: im,
-        angleOff: (idx / orbitSource.length) * Math.PI * 2,
-        ringTier: idx % 2 === 0 ? 0.92 : 0.64,   // two nested orbital tiers inside the funnel
-        yTier: idx % 2 === 0 ? -0.14 : 0.10,
-        bobPhase: idx * 1.15,
-        screenRect: null
-      };
-    });
+    // Orbiting holographic workflow & GameDex QC data chips inside the wireframe vortex!
+    const vortexChips = [
+      { text: '97.4 PASS',  accent: '#A7F0C4' },
+      { text: '01 이해',     accent: '#EDF1F6' },
+      { text: 'LUMETRI 18', accent: '#A6DDF8' },
+      { text: '02 설계',     accent: '#DFB2F2' },
+      { text: '-15.7 LUFS', accent: '#A7F0C4' },
+      { text: '0 ERRORS',   accent: '#A6DDF8' },
+      { text: '04 편집',     accent: '#EDF1F6' },
+      { text: 'AI × QC',    accent: '#DFB2F2' }
+    ].map((item, idx, arr) => ({
+      ...item,
+      angleOff: (idx / arr.length) * Math.PI * 2,
+      ringTier: idx % 2 === 0 ? 0.92 : 0.62,
+      yTier: idx % 2 === 0 ? -0.15 : 0.12,
+      bobPhase: idx * 1.15
+    }));
 
-    // Subtle holographic energy motes rising & spiralling inside the vortex
-    const motes = Array.from({ length: 34 }, (_, i) => ({
-      phase: (i / 34) * Math.PI * 2,
-      speed: 0.7 + (i % 5) * 0.16,
-      radiusMul: 0.22 + (i % 7) * 0.12,
+    // Subtle holographic energy motes rising & spiralling inside the funnel
+    const motes = Array.from({ length: 32 }, (_, i) => ({
+      phase: (i / 32) * Math.PI * 2,
+      speed: 0.72 + (i % 5) * 0.16,
+      radiusMul: 0.24 + (i % 7) * 0.11,
       heightOff: (i % 9) / 9,
-      size: 1.2 + (i % 3) * 0.75,
+      size: 1.2 + (i % 3) * 0.7,
       color: i % 3 === 0 ? '#A7F0C4' : (i % 3 === 1 ? '#A6DDF8' : '#DFB2F2')
     }));
 
-    // Helper math
     const clamp01 = v => Math.max(0, Math.min(1, v));
     const smoothstep = (e0, e1, x) => {
       const t = clamp01((x - e0) / Math.max(0.0001, e1 - e0));
@@ -1375,49 +1422,70 @@
       return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
     };
 
-    // State machine (11.2s full choreography loop + interactive overrides)
-    const CYCLE = 11.2;
-    let cycleT = 1.45; // Start just before first surprise burst so visitor sees the animation quickly!
+    // Choreography clock (11.6s cycle) — KEEP READABLE defaults ON so visitors can read unfurled cards!
+    const CYCLE = 11.6;
+    let cycleT = 1.15;
     let orbitAngle = 0;
-    let holdOpen = false;
+    let keepReadable = true;
+    let manualClosed = false;
+    let arenaHovered = false;
+    let nodesOpen = false;
     let pointerX = 0.5, pointerY = 0.5;
     let smoothPX = 0.5, smoothPY = 0.5;
     let pointerIn = false;
-    let hoveredCardIdx = -1;
     let lastTs = performance.now();
 
-    function triggerBurstOrClose() {
-      if (cycleT < 2.2 || cycleT > 8.6) {
-        cycleT = 1.82; // Jump straight into surprise & eruption!
-      } else if (!holdOpen) {
-        cycleT = 7.85; // Trigger smooth suction & close
+    function setNodesOpen(open) {
+      if (nodesOpen === open) return;
+      nodesOpen = open;
+      arena.classList.toggle('is-open', open);
+      updateLeaderLines();
+    }
+
+    function toggleOpenClose() {
+      if (nodesOpen || (cycleT >= 2.2 && cycleT <= 7.8)) {
+        // Trigger dramatic inward suction & close!
+        manualClosed = true;
+        cycleT = 8.05;
       } else {
-        holdOpen = false;
-        if (holdBtn) {
-          holdBtn.classList.remove('active');
-          holdBtn.setAttribute('aria-pressed', 'false');
-        }
-        cycleT = 7.85;
+        // Trigger surprise & radial eruption!
+        manualClosed = false;
+        cycleT = 1.65;
       }
     }
 
     if (triggerBtn) {
       triggerBtn.addEventListener('click', e => {
         e.stopPropagation();
-        cycleT = 1.82;
+        toggleOpenClose();
       });
     }
     if (holdBtn) {
       holdBtn.addEventListener('click', e => {
         e.stopPropagation();
-        holdOpen = !holdOpen;
-        holdBtn.classList.toggle('active', holdOpen);
-        holdBtn.setAttribute('aria-pressed', String(holdOpen));
-        if (holdOpen && (cycleT < 3.4 || cycleT > 7.6)) {
-          cycleT = 2.05;
+        keepReadable = !keepReadable;
+        holdBtn.classList.toggle('active', keepReadable);
+        holdBtn.setAttribute('aria-pressed', String(keepReadable));
+        holdBtn.textContent = keepReadable ? 'KEEP READABLE' : 'AUTO LOOP';
+        if (!keepReadable) manualClosed = false;
+        if (keepReadable && !nodesOpen) {
+          manualClosed = false;
+          cycleT = 1.75;
         }
       });
     }
+
+    arena.addEventListener('mouseenter', () => { arenaHovered = true; });
+    arena.addEventListener('mouseleave', () => { arenaHovered = false; });
+
+    // Clicking any right-side QC node smoothly scrolls to the full GameDex QC infographic
+    nodes.forEach(n => {
+      if (!n.hasAttribute('data-jump-qc')) return;
+      n.addEventListener('click', () => {
+        const target = document.getElementById('qcInfographicBlock');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
 
     stage.addEventListener('mousemove', e => {
       const r = stage.getBoundingClientRect();
@@ -1425,55 +1493,26 @@
       pointerY = clamp01((e.clientY - r.top) / Math.max(1, r.height));
       pointerIn = true;
     }, { passive: true });
-
-    stage.addEventListener('mouseleave', () => {
-      pointerIn = false;
-      hoveredCardIdx = -1;
-      if (hoverLabel) hoverLabel.classList.remove('visible');
-    });
-
-    stage.addEventListener('click', () => {
-      if (hoveredCardIdx !== -1) {
-        const card = orbitCards[hoveredCardIdx];
-        if (card.kind === 'video') {
-          setPortfolioMode('video');
-          const idx = ALL_WORKS.findIndex(w => w.id === card.id);
-          selectWork(card.id, true);
-          if (idx >= 0) snapRingToIndex(idx);
-          showToast('작품으로 이동 · ' + card.title);
-        } else {
-          setPortfolioMode('poster');
-          selectedPosterId = card.id;
-          activeSlideIdx = 0;
-          showAllSlides = false;
-          renderPosterShowcase();
-          renderPosterStage();
-          showToast('포스터로 이동 · ' + card.title);
-        }
-        return;
-      }
-      triggerBurstOrClose();
-    });
-
+    stage.addEventListener('mouseleave', () => { pointerIn = false; });
+    stage.addEventListener('click', toggleOpenClose);
     stage.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        triggerBurstOrClose();
+        toggleOpenClose();
       }
     });
 
-    function drawRoundedThumb(im, cx, cy, w, h, alpha, isHovered) {
-      if (!im.complete || !im.naturalWidth) return;
-      const r = 6;
-      const x = cx - w * 0.5;
-      const y = cy - h * 0.5;
-
+    function drawDataChip(chip, cx, cy, scale, alpha) {
       ctx.save();
       ctx.globalAlpha = alpha;
-
-      // Soft obsidian shadow + holographic rim
-      ctx.shadowColor = isHovered ? 'rgba(167, 240, 196, 0.55)' : 'rgba(0, 0, 0, 0.72)';
-      ctx.shadowBlur = isHovered ? 20 : 12;
+      ctx.font = `600 ${Math.max(8, Math.round(10.5 * scale))}px "JetBrains Mono", monospace`;
+      const tw = ctx.measureText(chip.text).width;
+      const padX = 9 * scale;
+      const w = tw + padX * 2;
+      const h = 22 * scale;
+      const r = h * 0.5;
+      const x = cx - w * 0.5;
+      const y = cy - h * 0.5;
 
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -1483,26 +1522,16 @@
       ctx.arcTo(x, y, x + w, y, r);
       ctx.closePath();
 
-      ctx.save();
-      ctx.clip();
-      // Cover-crop draw
-      const ir = im.naturalWidth / im.naturalHeight;
-      const cr = w / h;
-      let sx = 0, sy = 0, sw = im.naturalWidth, sh = im.naturalHeight;
-      if (ir > cr) {
-        sw = im.naturalHeight * cr;
-        sx = (im.naturalWidth - sw) * 0.5;
-      } else {
-        sh = im.naturalWidth / cr;
-        sy = (im.naturalHeight - sh) * 0.5;
-      }
-      ctx.drawImage(im, sx, sy, sw, sh, x, y, w, h);
-      ctx.restore();
-
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = isHovered ? 1.8 : 1;
-      ctx.strokeStyle = isHovered ? '#A7F0C4' : 'rgba(237, 241, 246, 0.45)';
+      ctx.fillStyle = 'rgba(6, 8, 12, 0.84)';
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = chip.accent;
       ctx.stroke();
+
+      ctx.fillStyle = chip.accent;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(chip.text, cx, cy + 0.5);
       ctx.restore();
     }
 
@@ -1511,7 +1540,6 @@
       const readyS = imgSurprised.complete && imgSurprised.naturalWidth > 0;
       if (!readyN && !readyS) return;
 
-      // Curved elliptical seam cleanly across upper forehead (y = 27.2% — well above eyebrows!)
       const seamY = headY + headH * 0.272;
       const seamDip = headH * 0.022;
 
@@ -1525,12 +1553,11 @@
         ctx.closePath();
         ctx.clip();
       } else {
-        // Upper cranium lid hinges cleanly open to the right-side (clear of the vortex rim!)
         const pivotX = headX + headW * 0.77;
         const pivotY = seamY + headH * 0.005;
         const liftX = headW * 0.08 * lidOpen;
         const liftY = -headH * 0.04 * lidOpen;
-        const tilt = 1.38 * lidOpen; // Swings cleanly ~79deg open to the right side like a sculpted hinged lid!
+        const tilt = 1.38 * lidOpen;
 
         ctx.translate(pivotX + liftX, pivotY + liftY);
         ctx.rotate(tilt);
@@ -1555,7 +1582,6 @@
       }
       ctx.restore();
 
-      // Subtle sculpted inner-rim cross-section on bottom of lifted cranium lid
       if (!drawLower && lidOpen > 0.03) {
         const pivotX = headX + headW * 0.77;
         const pivotY = seamY + headH * 0.005;
@@ -1584,7 +1610,6 @@
       if (activeMode !== 'about') return;
       if (W < 20 || H < 20) { resize(); return; }
 
-      // Smooth pointer tracking
       const targetPX = pointerIn ? pointerX : 0.5;
       const targetPY = pointerIn ? pointerY : 0.5;
       smoothPX += (targetPX - smoothPX) * 0.08;
@@ -1592,71 +1617,72 @@
       const dx = smoothPX - 0.5;
       const dy = smoothPY - 0.5;
 
-      // Advance choreography state clock
-      if (holdOpen && cycleT >= 4.2 && cycleT <= 7.2) {
-        // Stay gracefully orbiting in full open vortex mode
-      } else {
+      // Advance choreography clock with smart readability holds
+      if (manualClosed && cycleT > 10.2) {
+        // Stay calmly closed until user clicks head to open again
+        cycleT = 0.4;
+      } else if ((keepReadable || arenaHovered) && !manualClosed && cycleT >= 4.2 && cycleT <= 7.4) {
+        // Hold gracefully open while reading workflow & QC nodes
+      } else if (!manualClosed || cycleT >= 8.0) {
         cycleT = (cycleT + dt) % CYCLE;
       }
 
-      // Compute eased choreography parameters
-      const surpriseIn  = smoothstep(1.75, 2.25, cycleT);
-      const surpriseOut = 1 - smoothstep(9.15, 9.75, cycleT);
+      const surpriseIn  = smoothstep(1.60, 2.08, cycleT);
+      const surpriseOut = 1 - smoothstep(9.20, 9.80, cycleT);
       const surpriseMix = clamp01(surpriseIn * surpriseOut);
 
-      const lidOpenRaw = smoothstep(1.92, 2.88, cycleT);
-      const lidClose   = 1 - smoothstep(8.75, 9.50, cycleT);
+      const lidOpenRaw = smoothstep(1.78, 2.70, cycleT);
+      const lidClose   = 1 - smoothstep(8.80, 9.55, cycleT);
       const lidOpen    = cycleT < 5.0
         ? clamp01(easeOutBack(lidOpenRaw)) * lidClose
         : clamp01(lidOpenRaw * lidClose);
 
-      const vortexIn   = smoothstep(2.45, 3.45, cycleT);
-      const vortexOut  = 1 - smoothstep(8.05, 8.98, cycleT);
+      const vortexIn   = smoothstep(2.25, 3.20, cycleT);
+      const vortexOut  = 1 - smoothstep(8.15, 9.05, cycleT);
       const vortexBloom = clamp01(vortexIn * vortexOut);
 
-      const spreadIn   = smoothstep(2.65, 3.75, cycleT);
-      const spreadOut  = 1 - smoothstep(7.75, 8.75, cycleT);
+      const spreadIn   = smoothstep(2.45, 3.45, cycleT);
+      const spreadOut  = 1 - smoothstep(7.90, 8.85, cycleT);
       const orbitSpread = clamp01(spreadIn * spreadOut);
 
-      // Update live state HUD text
+      // Sync the 6 radial workflow/QC nodes & SVG leader lines cleanly with the vortex bloom
+      setNodesOpen(vortexBloom > 0.48 && cycleT < 8.02);
+
       if (stateTag) {
-        if (holdOpen && orbitSpread > 0.8) stateTag.textContent = 'STATE · VORTEX HELD';
-        else if (cycleT < 1.75 || cycleT > 9.75) stateTag.textContent = 'STATE · NEUTRAL';
-        else if (cycleT < 3.45) stateTag.textContent = 'STATE · ERUPTING ↑';
-        else if (cycleT < 7.75) stateTag.textContent = 'STATE · IDEA VORTEX';
+        if (nodesOpen && (keepReadable || arenaHovered)) stateTag.textContent = 'STATE · MIND OPEN';
+        else if (cycleT < 1.60 || cycleT > 9.80) stateTag.textContent = 'STATE · NEUTRAL';
+        else if (cycleT < 3.25) stateTag.textContent = 'STATE · ERUPTING ↑';
+        else if (cycleT < 7.90) stateTag.textContent = 'STATE · MIND OPEN';
         else stateTag.textContent = 'STATE · RE-ABSORBING ↓';
       }
 
-      // Spin speed speeds up gently during eruption/suction, slows smoothly when hovering a card
-      const suctionBoost = cycleT > 7.6 && cycleT < 9.0 ? 2.4 : (cycleT > 2.4 && cycleT < 3.5 ? 1.55 : 1.0);
-      const hoverSlow = hoveredCardIdx !== -1 ? 0.20 : 1.0;
-      orbitAngle += dt * 0.72 * suctionBoost * hoverSlow;
+      const suctionBoost = cycleT > 7.8 && cycleT < 9.1 ? 2.4 : (cycleT > 2.2 && cycleT < 3.3 ? 1.55 : 1.0);
+      orbitAngle += dt * 0.72 * suctionBoost * (arenaHovered ? 0.45 : 1.0);
 
       ctx.clearRect(0, 0, W, H);
 
-      // Head placement in lower-center of open void stage
-      const breathe = Math.sin(ts * 0.0018) * 3.5;
-      const headH = Math.min(H * 0.47, W * 0.48, 266);
+      const breathe = Math.sin(ts * 0.0018) * 3.2;
+      const headH = Math.min(H * 0.46, W * 0.62, 232);
       const headW = headH * (640 / 680);
-      const headCX = W * 0.5 + dx * 16;
-      const headBottomY = H * 0.945 + breathe + dy * 6;
+      const headCX = W * 0.5 + dx * 12;
+      const headBottomY = H * 0.91 + breathe + dy * 5;
       const headY = headBottomY - headH;
       const headX = headCX - headW * 0.5;
       const cavityX = headCX;
       const cavityY = headY + headH * 0.278;
 
-      // Ambient obsidian-violet halo behind head
-      const halo = ctx.createRadialGradient(headCX, headY + headH * 0.45, headW * 0.1, headCX, headY + headH * 0.4, headW * 1.15);
-      halo.addColorStop(0, `rgba(167, 240, 196, ${(0.05 + vortexBloom * 0.10).toFixed(3)})`);
-      halo.addColorStop(0.5, `rgba(223, 178, 242, ${(0.04 + vortexBloom * 0.08).toFixed(3)})`);
+      // Soft ambient obsidian-violet glow straight on the open void
+      const halo = ctx.createRadialGradient(headCX, headY + headH * 0.32, headW * 0.1, headCX, headY + headH * 0.28, headW * 1.15);
+      halo.addColorStop(0, `rgba(167, 240, 196, ${(0.04 + vortexBloom * 0.10).toFixed(3)})`);
+      halo.addColorStop(0.5, `rgba(223, 178, 242, ${(0.03 + vortexBloom * 0.08).toFixed(3)})`);
       halo.addColorStop(1, 'rgba(3, 4, 5, 0)');
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, W, H);
 
-      // 1. Draw Lower Head first (behind cavity & vortex)
+      // 1. Lower Head
       drawFaceSliced(true, headX, headY, headW, headH, surpriseMix, lidOpen);
 
-      // 2. Draw Glowing Interior Cranium Cavity (when lid opens)
+      // 2. Open Cranium Cavity & Rising Light Mist
       if (lidOpen > 0.02) {
         const cavRX = headW * 0.268;
         const cavRY = headH * 0.046 * Math.min(1, lidOpen * 1.25);
@@ -1671,11 +1697,10 @@
         ctx.fillStyle = cavGrad;
         ctx.fill();
         ctx.lineWidth = 1.4;
-        ctx.strokeStyle = `rgba(167, 240, 196, ${(0.55 * lidOpen).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(167, 240, 196, ${(0.58 * lidOpen).toFixed(3)})`;
         ctx.stroke();
 
-        // Luminous upward energy mist rising from head cavity
-        const beamH = H * 0.48 * vortexBloom;
+        const beamH = H * 0.46 * vortexBloom;
         if (beamH > 4) {
           const beam = ctx.createLinearGradient(cavityX, cavityY, cavityX, cavityY - beamH);
           beam.addColorStop(0, `rgba(167, 240, 196, ${(0.28 * vortexBloom).toFixed(3)})`);
@@ -1684,8 +1709,8 @@
           ctx.fillStyle = beam;
           ctx.beginPath();
           ctx.moveTo(cavityX - cavRX * 0.65, cavityY);
-          ctx.lineTo(cavityX - cavRX * 2.25, cavityY - beamH);
-          ctx.lineTo(cavityX + cavRX * 2.25, cavityY - beamH);
+          ctx.lineTo(cavityX - cavRX * 2.15, cavityY - beamH);
+          ctx.lineTo(cavityX + cavRX * 2.15, cavityY - beamH);
           ctx.lineTo(cavityX + cavRX * 0.65, cavityY);
           ctx.closePath();
           ctx.fill();
@@ -1693,73 +1718,50 @@
         ctx.restore();
       }
 
-      // 3. Draw Hinged Upper Cranium Lid (swings open up-left)
+      // 3. Hinged Cranium Lid (swings open right)
       drawFaceSliced(false, headX, headY, headW, headH, surpriseMix, lidOpen);
 
-      // 4. Draw Wireframe Vortex + 3D Orbiting Work Cards (Back -> Wireframe -> Front)
-      let newHoverIdx = -1;
+      // 4. Holographic Wireframe Funnel + Swirling Workflow/QC Chips
       if (vortexBloom > 0.01) {
-        const maxVW = Math.min(W * 0.82, 430);
-        const vW = maxVW * (0.22 + 0.78 * vortexBloom);
+        const maxVW = Math.min(W * 0.94, 345);
+        const vW = maxVW * (0.24 + 0.76 * vortexBloom);
         const vH = vW * (249 / 383);
-        const vTiltX = dx * 26;
-        const vTiltY = dy * 14;
+        const vTiltX = dx * 20;
+        const vTiltY = dy * 10;
 
-        // Seat narrow funnel throat right into the open head cavity with dramatic elevation!
-        const vBottomY = cavityY + 2 - (1 - vortexBloom) * 16;
-        const vCenterX = cavityX + vTiltX * 0.7;
+        const vBottomY = cavityY + 2 - (1 - vortexBloom) * 14;
+        const vCenterX = cavityX + vTiltX * 0.65;
         const vTopY = vBottomY - vH;
-        const bowlCY = vTopY + vH * 0.38 + vTiltY * 0.4;
+        const bowlCY = vTopY + vH * 0.39 + vTiltY * 0.35;
 
-        // Compute 3D orbital coordinates for all 10 works
-        const projected = orbitCards.map((card, idx) => {
-          const a = orbitAngle + card.angleOff + (1 - orbitSpread) * 2.8;
-          const rx = vW * 0.44 * card.ringTier * orbitSpread;
-          const ry = vH * 0.25 * card.ringTier * orbitSpread;
-          const depth = Math.sin(a); // -1 back .. +1 front
-          const bob = Math.sin(ts * 0.0024 + card.bobPhase) * 4.5 * orbitSpread;
+        const projected = vortexChips.map(chip => {
+          const a = orbitAngle + chip.angleOff + (1 - orbitSpread) * 2.8;
+          const rx = vW * 0.42 * chip.ringTier * orbitSpread;
+          const ry = vH * 0.25 * chip.ringTier * orbitSpread;
+          const depth = Math.sin(a);
+          const bob = Math.sin(ts * 0.0024 + chip.bobPhase) * 4 * orbitSpread;
 
-          // Smooth spiral emergence from cavityX/cavityY up into the wide vortex bowl
           const targetX = vCenterX + Math.cos(a) * rx;
-          const targetY = bowlCY + depth * ry + card.yTier * vH * 0.42 + bob;
+          const targetY = bowlCY + depth * ry + chip.yTier * vH * 0.40 + bob;
           const px = cavityX + (targetX - cavityX) * orbitSpread;
           const py = cavityY + (targetY - cavityY) * orbitSpread;
-
-          const baseScale = (0.64 + (depth + 1) * 0.30) * orbitSpread;
-          const isHov = hoveredCardIdx === idx && orbitSpread > 0.6;
-          const scale = baseScale * (isHov ? 1.28 : 1.0);
-          const cw = (card.kind === 'poster' ? 52 : 72) * scale;
-          const ch = (card.kind === 'poster' ? 68 : 44) * scale;
-          const alpha = clamp01((0.40 + (depth + 1) * 0.34) * orbitSpread);
-
-          return { idx, card, px, py, cw, ch, depth, alpha, isHov };
+          const scale = (0.72 + (depth + 1) * 0.22) * orbitSpread;
+          const alpha = clamp01((0.36 + (depth + 1) * 0.36) * orbitSpread);
+          return { chip, px, py, scale, depth, alpha };
         });
 
-        // Hit-test orbiting cards when pointer is inside (front-to-back)
-        if (pointerIn && orbitSpread > 0.6) {
-          const mxPx = pointerX * W;
-          const myPx = pointerY * H;
-          const byFront = [...projected].sort((a, b) => b.depth - a.depth);
-          for (const p of byFront) {
-            if (Math.abs(mxPx - p.px) <= p.cw * 0.56 && Math.abs(myPx - p.py) <= p.ch * 0.56) {
-              newHoverIdx = p.idx;
-              break;
-            }
-          }
-        }
-
-        // 4a. Draw BACK half of orbiting works (behind front wireframe wall)
+        // Back chips
         projected
           .filter(p => p.depth < 0)
           .sort((a, b) => a.depth - b.depth)
-          .forEach(p => drawRoundedThumb(p.card.img, p.px, p.py, p.cw, p.ch, p.alpha * 0.85, p.isHov));
+          .forEach(p => drawDataChip(p.chip, p.px, p.py, p.scale, p.alpha * 0.78));
 
-        // 4b. Draw Wireframe Funnel Shape (vortex.png tinted holographic)
+        // Wireframe Funnel Shape
         const vSrc = vortexTinted || (imgVortex.complete && imgVortex.naturalWidth ? imgVortex : null);
         if (vSrc) {
           ctx.save();
           ctx.translate(vCenterX, vBottomY);
-          ctx.rotate(dx * 0.14);
+          ctx.rotate(dx * 0.12);
           ctx.globalAlpha = 0.88 * vortexBloom;
           ctx.shadowColor = 'rgba(167, 240, 196, 0.35)';
           ctx.shadowBlur = 14;
@@ -1767,7 +1769,7 @@
           ctx.restore();
         }
 
-        // 4c. Swirling holographic dust motes inside the funnel
+        // Swirling energy motes
         ctx.save();
         motes.forEach(m => {
           const prog = ((ts * 0.00035 * m.speed + m.heightOff) % 1);
@@ -1784,23 +1786,11 @@
         });
         ctx.restore();
 
-        // 4d. Draw FRONT half of orbiting works (in front of wireframe rim!)
+        // Front chips
         projected
           .filter(p => p.depth >= 0)
           .sort((a, b) => a.depth - b.depth)
-          .forEach(p => drawRoundedThumb(p.card.img, p.px, p.py, p.cw, p.ch, p.alpha, p.isHov));
-      }
-
-      hoveredCardIdx = newHoverIdx;
-      if (hoverLabel) {
-        if (hoveredCardIdx !== -1) {
-          hoverLabel.textContent = `CLICK TO OPEN // ${orbitCards[hoveredCardIdx].title}`;
-          hoverLabel.classList.add('visible');
-          stage.style.cursor = 'pointer';
-        } else {
-          hoverLabel.classList.remove('visible');
-          stage.style.cursor = 'pointer';
-        }
+          .forEach(p => drawDataChip(p.chip, p.px, p.py, p.scale, p.alpha));
       }
     }
     requestAnimationFrame(frame);
