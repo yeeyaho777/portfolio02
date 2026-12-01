@@ -543,9 +543,9 @@
         angle += vel;
       }
 
-      const vw = viewport.clientWidth || 1200;
-      const rx = Math.min(430, vw * 0.34);
-      const rz = Math.min(280, vw * 0.22);
+      const vw = viewport.clientWidth || 1280;
+      const rx = Math.min(540, vw * 0.40);
+      const rz = Math.min(340, vw * 0.26);
 
       let frontIdx = 0;
       let maxZ = -Infinity;
@@ -554,12 +554,12 @@
         const a = angle + i * stepRad;
         const x = Math.sin(a) * rx;
         const z = Math.cos(a) * rz;
-        const y = -Math.cos(a) * 16;
+        const y = -Math.cos(a) * 14;
 
         const rotY = (a * 180) / Math.PI;
         const depthNorm = (z + rz) / (2 * rz);
-        const scale = 0.72 + depthNorm * 0.34;
-        const opacity = 0.36 + depthNorm * 0.64;
+        const scale = 0.68 + depthNorm * 0.34;
+        const opacity = 0.32 + depthNorm * 0.68;
 
         const card = cards[i];
         card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;

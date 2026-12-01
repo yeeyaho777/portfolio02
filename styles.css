@@ -295,11 +295,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .crate-viewport {
   position: relative;
   width: 100%;
-  height: clamp(430px, 54vh, 560px);
+  height: clamp(410px, 52vh, 530px);
   display: flex;
   align-items: center;
   justify-content: center;
-  perspective: 1350px;
+  perspective: 1550px;
   perspective-origin: 50% 44%;
   cursor: grab;
   user-select: none;
@@ -311,11 +311,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Subtle elliptical floor orbital hairline under the 3D ring */
 .crate-orbit-ring {
   position: absolute;
-  width: min(820px, 78vw);
-  height: 220px;
+  width: min(1040px, 86vw);
+  height: 250px;
   border-radius: 50%;
   border: 1px solid rgba(236, 242, 248, 0.08);
-  transform: translateY(90px) rotateX(74deg);
+  transform: translateY(84px) rotateX(74deg);
   pointer-events: none;
   box-shadow: 0 0 80px rgba(167, 240, 196, 0.04) inset;
 }
@@ -365,10 +365,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(210px, 20vw, 290px);
+  width: clamp(174px, 16vw, 232px);
   aspect-ratio: 16 / 10;
-  margin-left: calc(clamp(210px, 20vw, 290px) * -0.5);
-  margin-top: calc(clamp(210px, 20vw, 290px) * -0.34);
+  margin-left: calc(clamp(174px, 16vw, 232px) * -0.5);
+  margin-top: calc(clamp(174px, 16vw, 232px) * -0.34);
   transform-style: preserve-3d;
   cursor: pointer;
   will-change: transform, opacity;
