@@ -376,30 +376,79 @@
     const railBtns = rail ? [...rail.querySelectorAll('.rail-btn')] : [];
     const prevArrow = document.getElementById('cratePrev');
     const nextArrow = document.getElementById('crateNext');
+    const mobilePrev = document.getElementById('crateMobilePrev');
+    const mobileNext = document.getElementById('crateMobileNext');
+    const mobileCount = document.getElementById('crateMobileCount');
+    const mobileDotsWrap = document.getElementById('crateMobileDots');
+    const hintEl = document.getElementById('crateHint');
+
+    if (mobileDotsWrap) {
+      mobileDotsWrap.innerHTML = ALL_WORKS.map((_, i) =>
+        `<span class="crate-dock-dot${i === 0 ? ' active' : ''}" data-dot-idx="${i}"></span>`
+      ).join('');
+    }
+    const mobileDots = mobileDotsWrap ? [...mobileDotsWrap.querySelectorAll('.crate-dock-dot')] : [];
+
+    const isMobileDeck = () => window.innerWidth <= 768;
 
     let angle = 0;          // current rotation angle (radians)
-    let vel = 0.0010;       // gentle, calm angular velocity
+    let vel = 0.0010;       // gentle, calm angular velocity (desktop ring)
     const baseSpeed = 0.0010;
     let targetAngle = null; // smooth spring snap when stepping or clicking
     let currentFrontIdx = 0;
     let isDragging = false;
+    let dragAxis = null;    // 'x' | 'y' | null (prevents fighting vertical touch scroll)
     let dragStartX = 0;
+    let dragStartY = 0;
+    let dragLastX = 0;
+    let dragAccumX = 0;
+    let dragLastVelX = 0;
+    let dragLastTs = 0;
     let dragMoved = false;
     let lastMouseX = null;
     let hoveredIdx = -1;
+    let lastModeMobile = isMobileDeck();
+
+    function syncHintText() {
+      if (!hintEl) return;
+      hintEl.textContent = isMobileDeck()
+        ? 'SWIPE LEFT / RIGHT TO BROWSE · TAP CENTER CARD FOR CONTACT SHEET'
+        : 'USE ARROWS OR DRAG TO BROWSE · HOVER TO ELEVATE · CLICK FOR CONTACT SHEET';
+    }
+    syncHintText();
+    window.addEventListener('resize', () => {
+      syncHintText();
+      const nowMobile = isMobileDeck();
+      if (nowMobile && !lastModeMobile) {
+        snapRingToIndex(currentFrontIdx);
+      }
+      lastModeMobile = nowMobile;
+    });
 
     function updateReadout(idx) {
       const w = ALL_WORKS[idx];
-      if (!w || !readout) return;
-      readout.innerHTML = `
-        <small>${w.index} // ${esc(w.catLabel)} · ${esc(w.duration)}</small>
-        <strong>${esc(w.titleKo)} <span style="color:var(--text-dim);font-weight:400;font-size:0.75em">— ${esc(w.titleEn)}</span></strong>
-      `;
+      if (!w) return;
+      if (readout) {
+        readout.innerHTML = `
+          <small>${w.index} // ${esc(w.catLabel)} · ${esc(w.duration)}</small>
+          <strong>${esc(w.titleKo)} <span style="color:var(--text-dim);font-weight:400;font-size:0.75em">— ${esc(w.titleEn)}</span></strong>
+        `;
+      }
+      if (mobileCount) {
+        mobileCount.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
+      }
+      mobileDots.forEach((d, di) => d.classList.toggle('active', di === idx));
     }
 
     function syncSelectedClasses() {
       cards.forEach(c => c.classList.toggle('selected', c.dataset.workId === selectedWorkId));
-      railBtns.forEach(b => b.classList.toggle('active', b.dataset.workId === selectedWorkId));
+      railBtns.forEach(b => {
+        const active = b.dataset.workId === selectedWorkId;
+        b.classList.toggle('active', active);
+        if (active && isMobileDeck()) {
+          b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
     }
 
     snapRingToIndex = (idx) => {
@@ -418,14 +467,16 @@
       snapRingToIndex(nextIdx);
     }
 
-    if (prevArrow) {
-      prevArrow.addEventListener('pointerdown', e => e.stopPropagation());
-      prevArrow.addEventListener('click', e => { e.stopPropagation(); stepRing(-1); });
-    }
-    if (nextArrow) {
-      nextArrow.addEventListener('pointerdown', e => e.stopPropagation());
-      nextArrow.addEventListener('click', e => { e.stopPropagation(); stepRing(1); });
-    }
+    [prevArrow, mobilePrev].forEach(btn => {
+      if (!btn) return;
+      btn.addEventListener('pointerdown', e => e.stopPropagation());
+      btn.addEventListener('click', e => { e.stopPropagation(); stepRing(-1); });
+    });
+    [nextArrow, mobileNext].forEach(btn => {
+      if (!btn) return;
+      btn.addEventListener('pointerdown', e => e.stopPropagation());
+      btn.addEventListener('click', e => { e.stopPropagation(); stepRing(1); });
+    });
 
     // Keyboard Left/Right arrow stepping when Lightbox is closed and Video mode is active
     document.addEventListener('keydown', e => {
@@ -436,20 +487,11 @@
       if (e.key === 'ArrowRight') stepRing(1);
     });
 
-    // Gentle, controlled mouse flick + weighted drag
+    // Desktop gentle cursor-flick impulse (mouse only, never triggers on mobile touch)
     viewport.addEventListener('mousemove', e => {
-      if (isDragging) {
-        const dx = e.clientX - dragStartX;
-        dragStartX = e.clientX;
-        if (Math.abs(dx) > 2) dragMoved = true;
-        angle += dx * 0.0030;
-        vel = Math.max(-0.018, Math.min(0.018, dx * 0.0016));
-        targetAngle = null;
-        return;
-      }
+      if (isDragging || isMobileDeck()) return;
       if (lastMouseX !== null && hoveredIdx === -1) {
         const dx = e.clientX - lastMouseX;
-        // Subtle, refined kinetic response (no wild overspinning)
         if (Math.abs(dx) > 8) {
           vel += Math.max(-0.012, Math.min(0.012, dx * 0.00014));
           vel = Math.max(-0.018, Math.min(0.018, vel));
@@ -462,24 +504,83 @@
     viewport.addEventListener('mouseleave', () => {
       lastMouseX = null;
       hoveredIdx = -1;
-      isDragging = false;
-      viewport.classList.remove('dragging');
     });
 
-    // Pointer Drag support (mouse & touch)
+    // Unified Pointer Drag & Touch Swipe (works seamlessly on Desktop Mouse + Mobile Touch!)
     viewport.addEventListener('pointerdown', e => {
       if (e.target.closest('.crate-arrow')) return;
       isDragging = true;
+      dragAxis = null;
       dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragLastX = e.clientX;
+      dragAccumX = 0;
+      dragLastVelX = 0;
+      dragLastTs = performance.now();
       dragMoved = false;
       targetAngle = null;
       viewport.classList.add('dragging');
     });
-    window.addEventListener('pointerup', () => {
+
+    window.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      const totalDx = e.clientX - dragStartX;
+      const totalDy = e.clientY - dragStartY;
+
+      if (!dragAxis) {
+        if (Math.abs(totalDx) < 5 && Math.abs(totalDy) < 5) return;
+        if (Math.abs(totalDy) > Math.abs(totalDx) * 1.15) {
+          // User is scrolling vertically on phone — yield immediately to native page scroll!
+          isDragging = false;
+          dragAxis = 'y';
+          viewport.classList.remove('dragging');
+          if (isMobileDeck()) snapRingToIndex(currentFrontIdx);
+          return;
+        }
+        dragAxis = 'x';
+      }
+
+      const now = performance.now();
+      const dt = Math.max(8, now - dragLastTs);
+      const dx = e.clientX - dragLastX;
+      dragLastX = e.clientX;
+      dragLastTs = now;
+      dragAccumX += dx;
+      dragLastVelX = dx / dt; // px/ms
+      if (Math.abs(totalDx) > 5) dragMoved = true;
+
+      if (isMobileDeck()) {
+        const vw = Math.max(220, viewport.clientWidth || 360);
+        angle += (dx / (vw * 0.56)) * stepRad;
+        vel = 0;
+      } else {
+        angle += dx * 0.0030;
+        vel = Math.max(-0.018, Math.min(0.018, dx * 0.0016));
+      }
+      targetAngle = null;
+    }, { passive: true });
+
+    function endPointerDrag() {
       if (!isDragging) return;
       isDragging = false;
       viewport.classList.remove('dragging');
-    });
+
+      if (isMobileDeck() && dragAxis === 'x') {
+        // Magnetic snap to nearest card (or next/prev card on quick thumb flick!)
+        const rawPos = -angle / stepRad;
+        let snapped = Math.round(rawPos);
+        if (Math.abs(dragAccumX) < (viewport.clientWidth * 0.28)) {
+          if (dragLastVelX < -0.32 || dragAccumX < -42) snapped = Math.floor(rawPos) + 1;
+          else if (dragLastVelX > 0.32 || dragAccumX > 42) snapped = Math.ceil(rawPos) - 1;
+        }
+        const finalIdx = ((snapped % N) + N) % N;
+        selectWork(ALL_WORKS[finalIdx].id, false);
+        snapRingToIndex(finalIdx);
+      }
+      dragAxis = null;
+    }
+    window.addEventListener('pointerup', endPointerDrag);
+    window.addEventListener('pointercancel', endPointerDrag);
 
     // Gentle horizontal trackpad / shift+wheel spin
     viewport.addEventListener('wheel', e => {
@@ -492,9 +593,10 @@
       }
     }, { passive: false });
 
-    // Card hover pauses ring gently & levitates card for easy clicking
+    // Card interactions (desktop hover levitation + smart mobile tap)
     cards.forEach((card, idx) => {
       card.addEventListener('mouseenter', () => {
+        if (isMobileDeck()) return;
         hoveredIdx = idx;
         card.classList.add('hovered');
         updateReadout(idx);
@@ -506,6 +608,12 @@
       card.addEventListener('click', () => {
         if (dragMoved) return;
         const id = card.dataset.workId;
+        if (isMobileDeck() && idx !== currentFrontIdx) {
+          // First tap on a peeking side card glides it cleanly to center focus!
+          selectWork(id, false);
+          snapRingToIndex(idx);
+          return;
+        }
         selectWork(id, true);
         snapRingToIndex(idx);
       });
@@ -520,31 +628,88 @@
 
     railBtns.forEach((btn, idx) => {
       btn.addEventListener('click', () => {
-        selectWork(btn.dataset.workId, true);
+        selectWork(btn.dataset.workId, !isMobileDeck());
         snapRingToIndex(idx);
       });
     });
 
-    // 60fps 3D Vinyl Crate positioning loop (velvet damping)
+    // 60fps Dual-Mode 3D Renderer:
+    // - Desktop (> 768px): Full 360° 3D Vinyl Crate Orbital Ring
+    // - Mobile (<= 768px): Sculptural 3D Perspective Coverflow-Arc (zero back-wall overlap!)
     function animateRing() {
       requestAnimationFrame(animateRing);
       if (activeMode !== 'video') return;
 
+      const mobile = isMobileDeck();
+
       if (targetAngle !== null) {
         const diff = targetAngle - angle;
-        angle += diff * 0.11;
-        if (Math.abs(diff) < 0.001) {
+        angle += diff * (mobile ? 0.16 : 0.11);
+        if (Math.abs(diff) < 0.0008) {
           angle = targetAngle;
           targetAngle = null;
           vel = 0;
         }
       } else if (!isDragging) {
-        const targetVel = hoveredIdx !== -1 ? 0 : baseSpeed;
-        vel += (targetVel - vel) * (hoveredIdx !== -1 ? 0.14 : 0.055);
-        angle += vel;
+        if (mobile) {
+          // Stay calmly magnetically locked on the active card on mobile
+          vel *= 0.85;
+          angle += vel;
+        } else {
+          const targetVel = hoveredIdx !== -1 ? 0 : baseSpeed;
+          vel += (targetVel - vel) * (hoveredIdx !== -1 ? 0.14 : 0.055);
+          angle += vel;
+        }
       }
 
-      const vw = viewport.clientWidth || 1280;
+      const vw = viewport.clientWidth || (mobile ? 375 : 1280);
+
+      if (mobile) {
+        const pos = -angle / stepRad;
+        let closestIdx = 0;
+        let minAbs = Infinity;
+
+        for (let i = 0; i < N; i++) {
+          let delta = ((i - pos) % N + N) % N;
+          if (delta > N * 0.5) delta -= N;
+          const absD = Math.abs(delta);
+          const sign = delta < 0 ? -1 : 1;
+
+          if (absD < minAbs) { minAbs = absD; closestIdx = i; }
+
+          const card = cards[i];
+          if (absD > 2.35) {
+            card.style.opacity = '0';
+            card.style.pointerEvents = 'none';
+            card.classList.remove('is-front');
+            continue;
+          }
+
+          const spread = vw * 0.56;
+          const x = absD <= 1
+            ? delta * spread
+            : sign * (spread + (absD - 1) * vw * 0.26);
+          const z = -Math.pow(absD, 1.12) * 145;
+          const y = Math.min(24, absD * absD * 6) - (absD < 0.5 ? (0.5 - absD) * 10 : 0);
+          const rotY = Math.max(-50, Math.min(50, -delta * 34));
+          const scale = Math.max(0.56, 1.0 - absD * 0.21);
+          const opacity = Math.max(0, 1.0 - absD * 0.44);
+
+          card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+          card.style.zIndex = String(Math.round(500 - absD * 100));
+          card.style.opacity = opacity.toFixed(3);
+          card.style.pointerEvents = absD <= 1.65 ? 'auto' : 'none';
+          card.classList.toggle('is-front', absD < 0.42);
+        }
+
+        if (targetAngle === null && closestIdx !== currentFrontIdx) {
+          currentFrontIdx = closestIdx;
+          updateReadout(closestIdx);
+        }
+        return;
+      }
+
+      // Desktop 360° 3D Vinyl Crate Ring
       const rx = Math.min(540, vw * 0.40);
       const rz = Math.min(340, vw * 0.26);
 
@@ -566,6 +731,8 @@
         card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         card.style.zIndex = String(hoveredIdx === i ? 999 : Math.round(depthNorm * 100));
         card.style.opacity = String(hoveredIdx === i ? 1 : opacity.toFixed(3));
+        card.style.pointerEvents = 'auto';
+        card.classList.remove('is-front');
 
         if (z > maxZ) { maxZ = z; frontIdx = i; }
       }
@@ -576,6 +743,7 @@
       }
     }
     updateReadout(0);
+    if (isMobileDeck()) snapRingToIndex(0);
     requestAnimationFrame(animateRing);
   }
 

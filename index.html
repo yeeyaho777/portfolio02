@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="styles.css?v=20261201d">
+  <link rel="stylesheet" href="styles.css?v=20261203a">
 </head>
 <body>
 
@@ -90,11 +90,19 @@
         </div>
 
         <div class="crate-hud">
+          <div class="crate-mobile-dock" aria-label="모바일 작품 넘기기 컨트롤">
+            <button class="crate-dock-btn" id="crateMobilePrev" type="button" aria-label="이전 작품">←</button>
+            <div class="crate-dock-counter">
+              <span id="crateMobileCount">01 / 10</span>
+              <div class="crate-dock-dots" id="crateMobileDots" aria-hidden="true"></div>
+            </div>
+            <button class="crate-dock-btn" id="crateMobileNext" type="button" aria-label="다음 작품">→</button>
+          </div>
           <div class="crate-focus-readout" id="crateReadout">
             <small>01 // 3D · 브랜드 필름</small>
             <strong>속도와 시간 — Lamborghini Revuelto × Richard Mille</strong>
           </div>
-          <div class="crate-hint">USE ARROWS OR DRAG TO BROWSE · HOVER TO ELEVATE · CLICK FOR CONTACT SHEET</div>
+          <div class="crate-hint" id="crateHint">USE ARROWS OR DRAG TO BROWSE · HOVER TO ELEVATE · CLICK FOR CONTACT SHEET</div>
           <div class="crate-rail" id="crateRail"></div>
         </div>
       </div>
@@ -533,7 +541,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=20261201d"></script>
-  <script src="app.js?v=20261201d"></script>
+  <script src="data.js?v=20261203a"></script>
+  <script src="app.js?v=20261203a"></script>
 </body>
 </html>
